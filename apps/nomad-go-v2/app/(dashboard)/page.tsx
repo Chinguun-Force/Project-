@@ -348,12 +348,12 @@ export default function Dashboard() {
                 <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight truncate">
                   {(user.user_metadata?.playerName || user.user_metadata?.full_name || user.email?.split('@')[0]) ?? "Explorer"}
                 </h1>
-                <div className="flex items-center gap-1.5 mt-0.5">
+                {/* <div className="flex items-center gap-1.5 mt-0.5">
                   <Award className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span className="text-sm font-semibold text-emerald-400 tracking-wide uppercase truncate">
                     Lv.{currentLevel} • {currentRank}
                   </span>
-                </div>
+                </div> */}
               </div>
             </div>
 
@@ -380,8 +380,8 @@ export default function Dashboard() {
           {/* XP Progress Bar */}
           <div className="w-full mt-5">
             <div className="flex justify-between text-xs text-muted-foreground mb-1.5 font-medium">
-              <span>{currentLevelRelativeXp.toLocaleString()} XP</span>
-              <span>{localXpThreshold.toLocaleString()} XP</span>
+              <span>{((currentLevelRelativeXp/ localXpThreshold)* 100).toFixed(2)}%</span>
+              <span>100%</span>
             </div>
             <div className={`h-2.5 w-full bg-[#1F222A] rounded-full overflow-hidden transition-shadow duration-500 ${isGlow ? 'shadow-[0_0_20px_rgba(16,185,129,0.5)]' : ''}`}>
               <div

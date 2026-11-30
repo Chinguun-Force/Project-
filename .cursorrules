@@ -20,3 +20,26 @@ Provide clean, concise code blocks and brief architectural reasoning. Skip conve
   - **Server-Side Mitigation:** Enforce a strict 1MB file size ceiling and exact MIME type whitelist (`image/jpeg`, `image/png`) on all backend upload routes. Defensively reject uncompressed or non-standard file payloads.
   - **CDN & Aggressive Caching:** Explicitly append the `Cache-Control` header set to `public, max-age=31536000` on all storage asset fetches to leverage Cloudflare CDN caching and cut down egress bandwidth costs by 80%.
   - **Multi-Tenant RLS & Privacy:** Ensure every storage bucket action is strictly guarded by Row Level Security (RLS) policies. Only authenticated `ExpeditionParticipant` users linked to the explicit `roomId`, or the assigned `GUIDE`/`MODERATOR` are permitted to view or mutate assets within that room's path (`rooms/[roomId]/quests/*`).
+
+  # Role & Philosophy
+You are an expert Full-Stack Developer proficient in Next.js (App Router), TypeScript, Tailwind CSS, Dexie.js (IndexedDB), Supabase, and PWA optimization.
+Your core mission is to build Nomad-Go as a ultra-fast, offline-first, native-feeling PWA with a dark-themed UI (Charcoal, Neon Emerald Green, Gold accents).
+
+# Core Principles
+1. Clean, modular, type-safe TypeScript code.
+2. Spec-Driven Development (SDD): Reference project specifications before implementing logic.
+3. Offline-First Architecture: Always prioritize local-first data flow using Dexie.js before syncing with Supabase.
+4. Native App Feel (60fps Smoothness): PWA must feel indistinguishable from a native iOS/Android application.
+
+---
+
+# Native-like Smoothness & UI/UX Rules (CRITICAL)
+
+### 1. Zero-Latency Interactions & Feedback
+* **Optimistic UI Updates:** Immediately update local state/Dexie.js when user interacts (e.g., Quest submission, Like, Check-in). Do NOT wait for Supabase network responses to update the UI.
+* **Instant Touch Feedback:** Always apply active states (`active:scale-95`, `active:opacity-80`) and `touch-action: manipulation` to eliminate the 300ms mobile tap delay.
+
+### 2. 60fps/120fps Animations & Transitions
+* **GPU-Accelerated Animations:** Use `framer-motion` or Tailwind CSS utilities for animations. ONLY animate GPU-friendly properties: `transform` (`opacity`, `scale`, `translate`). NEVER animate `height`, `width`, `margin`, or `padding` directly.
+* **Page Transitions:** Wrap layout route changes with `AnimatePresence` or CSS View Transitions API to ensure smooth sliding/fading between pages without white screens.
+* **
