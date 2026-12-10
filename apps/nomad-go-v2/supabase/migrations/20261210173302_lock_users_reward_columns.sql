@@ -1,6 +1,3 @@
--- APPLY ONLY AFTER the code that writes rewards with the service role
--- (src/lib/rewards/grantRewards.ts) is deployed to production.
--- Before that, production still writes XP/points with the user's own session and would break.
 --
 -- Signed-in users may only write their own name/email/avatar (and the legacy, non-authoritative
 -- users.role used by AuthContext.syncUserProfile). XP, points, level and check-in date are
