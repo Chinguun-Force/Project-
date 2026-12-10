@@ -67,7 +67,7 @@ export default function TourItinerary({
                     className="p-4 rounded-xl bg-muted/50 border border-border"
                   >
                     {(step.time_slot || step.time) && (
-                      <span className="font-mono text-sm font-bold text-emerald-400 block mb-1">
+                      <span className="font-mono text-sm font-bold text-nomad-lime block mb-1">
                         {step.time_slot || step.time}
                       </span>
                     )}
@@ -80,7 +80,7 @@ export default function TourItinerary({
                       </p>
                     )}
                     {(step.xp_reward ?? 0) > 0 && (
-                      <div className="text-xs font-bold text-emerald-400 mt-2">
+                      <div className="text-xs font-bold text-nomad-lime mt-2">
                         +{step.xp_reward} XP
                       </div>
                     )}

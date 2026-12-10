@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { createClient as createSessionClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import {
   tenantIdForRole,
@@ -8,7 +9,25 @@ import {
   toProfileRole,
 } from "@/lib/auth/profile";
 
-const getAdminSupabase = () => {
+/**
+ * Server actions are public POST endpoints: anyone can call them, logged in or not.
+ * Every admin action must go through this check before it gets the service-role client.
+ */
+const getAdminSupabase = async () => {
+  const sessionClient = await createSessionClient();
+  const {
+    data: { user },
+  } = await sessionClient.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
+
+  const { data: profile, error } = await sessionClient
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (profile?.role !== "admin") throw new Error("Forbidden");
+
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -16,7 +35,7 @@ const getAdminSupabase = () => {
 };
 
 export async function getUsers() {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
 
   const [{ data: profiles, error: profilesError }, { data: users, error: usersError }] =
     await Promise.all([
@@ -60,7 +79,7 @@ export async function updateUserRole(
   newRole: string,
   tenantId?: string | null,
 ) {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const profileRole = toProfileRole(newRole);
   const resolvedTenantId = tenantIdForRole(profileRole, tenantId ?? null);
 
@@ -92,7 +111,7 @@ export async function updateUserRole(
 }
 
 export async function getTenants() {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { data, error } = await supabase
     .from("tenants")
     .select(
@@ -121,7 +140,7 @@ export type TenantWithDetails = {
 
 /** All travel companies with assigned moderators and marketplace stats (admin view). */
 export async function getTenantsWithDetails(): Promise<TenantWithDetails[]> {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
 
   const [tenantsRes, profilesRes, tripsRes, usersRes] = await Promise.all([
     supabase
@@ -177,7 +196,7 @@ export async function createTenant(name: string) {
   const trimmed = name.trim();
   if (!trimmed) throw new Error("Company name is required");
 
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { data, error } = await supabase
     .from("tenants")
     .insert({ name: trimmed })
@@ -193,7 +212,7 @@ export async function assignModeratorToTenant(
   profileId: string,
   tenantId: string,
 ) {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
 
   const { data: tenant, error: tenantError } = await supabase
     .from("tenants")
@@ -224,7 +243,7 @@ export async function assignModeratorToTenant(
 
 /** Live departures (rooms) across all tenants — replaces legacy sessions admin view. */
 export async function getAdminDepartures() {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { data, error } = await supabase
     .from("rooms")
     .select(
@@ -284,7 +303,7 @@ export async function createMission(payload: {
   longitude: number;
   radiusMeters: number;
 }) {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { error } = await supabase.from("missions").insert({
     title: payload.title,
     description: payload.description,
@@ -300,7 +319,7 @@ export async function createMission(payload: {
 }
 
 export async function getMissions() {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { data, error } = await supabase
     .from("missions")
     .select("id, title")
@@ -326,7 +345,7 @@ export type CreateQuestPayload = {
 };
 
 export async function createQuest(payload: CreateQuestPayload) {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
 
   const dataColumn = `${payload.dbType}_data`;
   if (!["photo", "quiz", "choice", "action", "timer"].includes(payload.dbType)) {
@@ -383,7 +402,7 @@ export async function createQuest(payload: CreateQuestPayload) {
 }
 
 export async function getGuides() {
-  const supabase = getAdminSupabase();
+  const supabase = await getAdminSupabase();
   const { data: profiles, error: profilesError } = await supabase
     .from("profiles")
     .select("id, full_name, role")

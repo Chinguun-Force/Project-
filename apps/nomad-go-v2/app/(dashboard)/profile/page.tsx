@@ -29,8 +29,8 @@ export default function Profile() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#1A1D26]">
-        <p className="text-[#A0A0B0]">Please login to view your profile</p>
+      <div className="min-h-screen flex items-center justify-center bg-nomad-bg">
+        <p className="text-nomad-muted">Please login to view your profile</p>
       </div>
     );
   }
@@ -41,7 +41,7 @@ export default function Profile() {
   const displayName = (user.user_metadata?.playerName || user.user_metadata?.full_name || user.email?.split('@')[0]) ?? "Nomad";
 
   return (
-    <div className="min-h-screen bg-[#1A1D26]">
+    <div className="min-h-screen bg-nomad-bg">
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-4">
@@ -49,7 +49,7 @@ export default function Profile() {
           <Button
             variant="outline"
             onClick={() => router.push("/settings")}
-            className="border-[#322F36] text-[#A0A0B0] hover:text-[#F4C64D] hover:border-[#F4C64D]/40 hover:bg-[#322F36]/50"
+            className="border-nomad-line text-nomad-muted hover:text-nomad-lime hover:border-nomad-lime/40 hover:bg-nomad-surface/50"
           >
             <SettingsIcon className="w-4 h-4 mr-2" />
             Settings
@@ -57,15 +57,15 @@ export default function Profile() {
         </div>
 
         {/* Profile Header */}
-        <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] p-6 mb-6">
+        <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line p-6 mb-6">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="relative">
               <img
                 src={(user.user_metadata?.avatar_url as string) ?? "/rank-nomad.png"}
                 alt="avatar"
-                className="w-24 h-24 rounded-full border-4 border-[#F4C64D]/40 object-cover"
+                className="w-24 h-24 rounded-full border-4 border-nomad-lime/40 object-cover"
               />
-              <div className="absolute -bottom-2 -right-2 bg-[#F4C64D] text-[#1A1D26] text-xs font-bold px-2.5 py-1 rounded-full">
+              <div className="absolute -bottom-2 -right-2 bg-nomad-lime text-nomad-bg text-xs font-bold px-2.5 py-1 rounded-full">
                 Lv.{progress?.currentLevel ?? 1}
               </div>
             </div>
@@ -74,28 +74,28 @@ export default function Profile() {
                 {displayName}
               </h2>
               <div className="flex items-center gap-2 justify-center sm:justify-start mb-2">
-                <Award className="w-4 h-4 text-[#F4C64D]" />
+                <Award className="w-4 h-4 text-nomad-lime" />
                 <span
-                  className="text-lg font-semibold text-[#F4C64D]"
+                  className="text-lg font-semibold text-nomad-lime"
                   style={{
-                    textShadow: "0 0 10px rgba(244, 198, 77, 0.3)",
+                    textShadow: "0 0 10px rgba(182,243,106, 0.3)",
                   }}
                 >
                   {progress?.currentRank ?? "Nomad"}
                 </span>
               </div>
               <div className="flex items-center gap-4 justify-center sm:justify-start">
-                <span className="text-xs text-[#A0A0B0]">
+                <span className="text-xs text-nomad-muted">
                   {user.user_metadata?.role ? (user.user_metadata.role as string).charAt(0).toUpperCase() + (user.user_metadata.role as string).slice(1) : "User"}
                 </span>
-                <span className="text-xs text-[#A0A0B0]">
+                <span className="text-xs text-nomad-muted">
                   Joined{" "}
                   {user.created_at
                     ? new Date(user.created_at).toLocaleDateString()
                     : "Recently"}
                 </span>
                 {userRank >= 0 && (
-                  <span className="text-xs text-[#F4C64D]">
+                  <span className="text-xs text-nomad-lime">
                     Rank #{userRank + 1} globally
                   </span>
                 )}
@@ -109,7 +109,7 @@ export default function Profile() {
         </div>
 
         {/* XP Progress */}
-        <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] p-4 mb-6">
+        <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line p-4 mb-6">
           <XPProgressBar
             current={progress?.totalXp ?? 0}
             max={progress?.xpToNextLevel ?? 300}
@@ -119,37 +119,37 @@ export default function Profile() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <div className="bg-[#322F36]/80 rounded-xl p-4 border border-[#322F36]">
+          <div className="bg-nomad-surface/80 rounded-xl p-4 border border-nomad-line">
             <div className="flex items-center gap-2 mb-2">
-              <Target className="w-4 h-4 text-[#A8C69F]" />
-              <span className="text-xs text-[#A0A0B0]">Level</span>
+              <Target className="w-4 h-4 text-nomad-sky" />
+              <span className="text-xs text-nomad-muted">Level</span>
             </div>
             <span className="text-xl font-bold text-white font-mono-data">
               {progress?.currentLevel ?? 1}
             </span>
           </div>
-          <div className="bg-[#322F36]/80 rounded-xl p-4 border border-[#322F36]">
+          <div className="bg-nomad-surface/80 rounded-xl p-4 border border-nomad-line">
             <div className="flex items-center gap-2 mb-2">
-              <Trophy className="w-4 h-4 text-[#F4C64D]" />
-              <span className="text-xs text-[#A0A0B0]">Quests Done</span>
+              <Trophy className="w-4 h-4 text-nomad-lime" />
+              <span className="text-xs text-nomad-muted">Quests Done</span>
             </div>
             <span className="text-xl font-bold text-white font-mono-data">
               {progress?.questsCompleted ?? 0}
             </span>
           </div>
-          <div className="bg-[#322F36]/80 rounded-xl p-4 border border-[#322F36]">
+          <div className="bg-nomad-surface/80 rounded-xl p-4 border border-nomad-line">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="w-4 h-4 text-[#F2994A]" />
-              <span className="text-xs text-[#A0A0B0]">Multiplier</span>
+              <TrendingUp className="w-4 h-4 text-nomad-ember" />
+              <span className="text-xs text-nomad-muted">Multiplier</span>
             </div>
             <span className="text-xl font-bold text-white font-mono-data">
               {progress?.multiplier ?? 1}x
             </span>
           </div>
-          <div className="bg-[#322F36]/80 rounded-xl p-4 border border-[#322F36]">
+          <div className="bg-nomad-surface/80 rounded-xl p-4 border border-nomad-line">
             <div className="flex items-center gap-2 mb-2">
-              <Flame className="w-4 h-4 text-[#F2994A]" />
-              <span className="text-xs text-[#A0A0B0]">Streak</span>
+              <Flame className="w-4 h-4 text-nomad-ember" />
+              <span className="text-xs text-nomad-muted">Streak</span>
             </div>
             <span className="text-xl font-bold text-white font-mono-data">
               {progress?.streakDays ?? 0}d
@@ -158,9 +158,9 @@ export default function Profile() {
         </div>
 
         {/* Quest History */}
-        <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] p-4">
+        <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line p-4">
           <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-[#F4C64D]" />
+            <Calendar className="w-5 h-5 text-nomad-lime" />
             Quest History
           </h2>
           {history && history.length > 0 ? (
@@ -168,21 +168,21 @@ export default function Profile() {
               {history.map((h) => (
                 <div
                   key={h.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-[#1A1D26]/50 hover:bg-[#1A1D26] transition-colors"
+                  className="flex items-center justify-between p-3 rounded-lg bg-nomad-bg/50 hover:bg-nomad-bg transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center ${
                         h.xpEarned > 100
-                          ? "bg-[#F4C64D]/20"
-                          : "bg-[#A8C69F]/20"
+                          ? "bg-nomad-lime/20"
+                          : "bg-nomad-sky/20"
                       }`}
                     >
                       <Star
                         className={`w-4 h-4 ${
                           h.xpEarned > 100
-                            ? "text-[#F4C64D]"
-                            : "text-[#A8C69F]"
+                            ? "text-nomad-lime"
+                            : "text-nomad-sky"
                         }`}
                       />
                     </div>
@@ -190,7 +190,7 @@ export default function Profile() {
                       <p className="text-sm font-medium text-white">
                         Quest #{h.questId}
                       </p>
-                      <p className="text-xs text-[#A0A0B0]">
+                      <p className="text-xs text-nomad-muted">
                         {h.completedAt
                           ? new Date(h.completedAt).toLocaleDateString()
                           : ""}
@@ -198,10 +198,10 @@ export default function Profile() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono-data text-[#A8C69F]">
+                    <span className="text-xs font-mono-data text-nomad-sky">
                       +{h.xpEarned} XP
                     </span>
-                    <span className="text-xs font-mono-data text-[#F4C64D]">
+                    <span className="text-xs font-mono-data text-nomad-lime">
                       +{h.pointsEarned} pts
                     </span>
                   </div>
@@ -210,8 +210,8 @@ export default function Profile() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <Target className="w-10 h-10 text-[#322F36] mx-auto mb-2" />
-              <p className="text-sm text-[#A0A0B0]">
+              <Target className="w-10 h-10 text-nomad-surface mx-auto mb-2" />
+              <p className="text-sm text-nomad-muted">
                 No quests completed yet. Start exploring!
               </p>
             </div>

@@ -15,7 +15,7 @@ import { useMissionDwell, MISSION_DWELL_MS } from "@/hooks/useMissionDwell";
 import { formatDistanceKm } from "@/lib/quest/haversine";
 import { useUserStats } from "@/hooks/useUserStats";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronDown, ChevronUp, Route, Timer } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, MapPin, Navigation, Route, Timer } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import FloatingGains from "@/components/FloatingGains";
@@ -29,6 +29,8 @@ type TourSuggestion = {
     companyName?: string | null;
   }[];
 };
+
+const NEAREST_COUNT = 5;
 
 export default function MissionsModule() {
   const { userStats, refreshStats } = useUserStats();
@@ -57,7 +59,21 @@ export default function MissionsModule() {
     [incompleteMissions],
   );
 
-  const { distances } = useGeolocation(missionLocations);
+  const { distances, error: locationError } = useGeolocation(missionLocations);
+
+  /** Only the 5 closest sights are shown; dwell tracking still covers every sight. */
+  const nearestMissions = useMemo(
+    () =>
+      [...incompleteMissions]
+        .sort(
+          (a, b) =>
+            (distances[a.id] ?? Number.POSITIVE_INFINITY) -
+            (distances[b.id] ?? Number.POSITIVE_INFINITY),
+        )
+        .slice(0, NEAREST_COUNT),
+    [incompleteMissions, distances],
+  );
+  const hasLocation = Object.keys(distances).length > 0;
 
   useEffect(() => {
     async function loadMissions() {
@@ -170,11 +186,11 @@ export default function MissionsModule() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-[#1A1D26] min-h-screen">
-        <Skeleton className="h-8 w-64 mb-6 bg-[#322F36]" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="mx-auto w-full max-w-md px-4 pt-4 md:max-w-2xl">
+        <Skeleton className="mb-4 h-8 w-40 bg-nomad-surface" />
+        <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 rounded-xl bg-[#322F36]" />
+            <Skeleton key={i} className="h-[104px] rounded-2xl bg-nomad-surface" />
           ))}
         </div>
       </div>
@@ -182,158 +198,157 @@ export default function MissionsModule() {
   }
 
   if (apiError) {
-    return <div className="p-8 text-red-500">API Error: {apiError}</div>;
+    return <div className="p-8 text-sm text-destructive">Could not load missions. {apiError}</div>;
   }
 
   const dwellMinutes = Math.round(MISSION_DWELL_MS / 60000);
 
   return (
-    <div className="p-6 bg-[#1A1D26] min-h-screen text-white">
-      {floatingXp !== null && (
-        <FloatingGains
-          xpGained={floatingXp}
-          pointsGained={0}
-        />
+    <div className="mx-auto w-full max-w-md px-4 pb-8 pt-4 md:max-w-2xl">
+      {floatingXp !== null && <FloatingGains xpGained={floatingXp} pointsGained={0} />}
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Missions</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Reach a sight and stay {dwellMinutes} minutes.
+          </p>
+        </div>
+        {hasLocation && (
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-nomad-lime/10 px-2.5 py-1 text-xs font-medium text-nomad-lime">
+            <Navigation className="h-3 w-3" /> {NEAREST_COUNT} nearest
+          </span>
+        )}
+      </div>
+      {!hasLocation && (
+        <p className="mt-3 rounded-xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
+          {locationError
+            ? "Turn on location to see the sights closest to you."
+            : "Finding sights near you…"}
+        </p>
       )}
-      <h1 className="text-2xl font-bold text-emerald-400 mb-2 shadow-sm">
-        Sightseeing Bucket List
-      </h1>
-      <p className="text-sm text-[#A0A0B0] mb-6">
-        Stay within a sight&apos;s radius for {dwellMinutes} minutes to auto-complete it and earn XP.
-        Completed sights disappear from this list.
-      </p>
 
       {incompleteMissions.length === 0 ? (
-        <div className="border border-dashed border-zinc-700 p-8 text-center rounded-xl text-zinc-500">
-          {missions.length === 0
-            ? "No missions found in database."
-            : "All sights completed — great exploring! 🎉"}
+        <div className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          {missions.length === 0 ? "No missions yet." : "All sights completed — great exploring!"}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {incompleteMissions.map((mission) => {
+        <ul className="mt-4 space-y-3">
+          {nearestMissions.map((mission) => {
             const distance = distances[mission.id];
-            const isInside =
-              distance !== undefined && distance <= (mission.radius_meters || 50);
+            const isInside = distance !== undefined && distance <= (mission.radius_meters || 50);
             const isExpanded = expandedId === mission.id;
             const tours = toursByMission[mission.id];
             const totalTours = tours?.tripTemplates.length ?? 0;
             const dwellPct = Math.round((progress[mission.id] ?? 0) * 100);
             const dwellSecondsLeft = Math.max(
               0,
-              Math.ceil(((1 - (progress[mission.id] ?? 0)) * MISSION_DWELL_MS) / 1000)
+              Math.ceil(((1 - (progress[mission.id] ?? 0)) * MISSION_DWELL_MS) / 1000),
             );
 
             return (
-              <div
+              <li
                 key={mission.id}
-                className="overflow-hidden bg-zinc-900/50 border border-zinc-800 rounded-xl hover:border-emerald-500/30 transition-all"
+                className={`overflow-hidden rounded-2xl border bg-card ${
+                  isInside ? "border-nomad-lime/50" : "border-border"
+                }`}
               >
-                {mission.image_url ? (
-                  <img
-                    src={mission.image_url}
-                    alt={mission.title}
-                    className="w-full h-40 object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-40 bg-zinc-800/50 flex items-center justify-center text-zinc-500 text-sm">
-                    No image
+                <button
+                  type="button"
+                  onClick={() => toggleTours(mission.id)}
+                  aria-expanded={isExpanded}
+                  className="flex w-full items-center gap-3 p-3 text-left transition-transform active:scale-[0.99]"
+                >
+                  {mission.image_url ? (
+                    <img
+                      src={mission.image_url}
+                      alt=""
+                      className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-nomad-line">
+                      <MapPin className="h-6 w-6 text-muted-foreground" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{mission.title}</span>
+                    <span
+                      className={`mt-1 flex items-center gap-1 text-sm ${
+                        isInside ? "text-nomad-lime" : "text-muted-foreground"
+                      }`}
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      {distance !== undefined ? formatDistanceKm(distance) : "Locating…"}
+                    </span>
+                    {(mission.xp_reward ?? 0) > 0 && (
+                      <span className="mt-1.5 inline-block rounded-full bg-nomad-lime/15 px-2 py-0.5 text-xs font-semibold text-nomad-lime">
+                        +{mission.xp_reward} XP
+                      </span>
+                    )}
+                  </span>
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </button>
+
+                {isInside && (
+                  <div className="mx-3 mb-3 rounded-xl border border-nomad-lime/30 bg-nomad-lime/5 p-3">
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 font-medium text-nomad-lime">
+                        <Timer className="h-3.5 w-3.5" /> You’re here — stay nearby
+                      </span>
+                      <span className="font-mono text-nomad-lime">
+                        {Math.floor(dwellSecondsLeft / 60)}:{String(dwellSecondsLeft % 60).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-nomad-line">
+                      <div
+                        className="h-full origin-left rounded-full bg-nomad-lime transition-transform duration-500 ease-out"
+                        style={{ transform: `scaleX(${dwellPct / 100})` }}
+                      />
+                    </div>
                   </div>
                 )}
-                <div className="p-4">
-                  <h3 className="text-lg font-semibold text-zinc-200">{mission.title}</h3>
-                  <p className="text-sm text-zinc-400 mt-1">{mission.description}</p>
-                  <div className="mt-4 flex justify-between items-center text-xs">
-                    {(mission.xp_reward ?? 0) > 0 ? (
-                      <span className="text-zinc-500">+{mission.xp_reward} XP</span>
-                    ) : (
-                      <span />
+
+                {isExpanded && (
+                  <div className="space-y-3 border-t border-border px-4 pb-4 pt-3">
+                    {mission.description && (
+                      <p className="text-sm text-muted-foreground">{mission.description}</p>
                     )}
-                    <span
-                      className={`font-mono ${isInside ? "text-emerald-400" : "text-zinc-400"}`}
-                    >
-                      {distance !== undefined
-                        ? `${formatDistanceKm(distance)} away`
-                        : "Calculating distance..."}
-                    </span>
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Route className="h-3.5 w-3.5" /> Tours that visit
+                    </p>
+                    {loadingToursId === mission.id ? (
+                      <div className="flex justify-center py-2">
+                        <Spinner className="h-5 w-5 text-nomad-lime" />
+                      </div>
+                    ) : totalTours === 0 ? (
+                      <p className="text-sm text-muted-foreground">No tours visit this sight yet.</p>
+                    ) : (
+                      tours?.tripTemplates.map((t) => (
+                        <Link
+                          key={t.id}
+                          href={`/tours/${t.id}`}
+                          className="flex items-center justify-between rounded-xl bg-background px-3 py-2.5 text-sm"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">{t.name}</span>
+                            {t.companyName && (
+                              <span className="block text-xs text-muted-foreground">{t.companyName}</span>
+                            )}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                        </Link>
+                      ))
+                    )}
                   </div>
-
-                  {isInside && (
-                    <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5">
-                      <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                          <Timer className="w-3.5 h-3.5" />
-                          Checking in… stay nearby
-                        </span>
-                        <span className="font-mono text-emerald-300">
-                          {Math.floor(dwellSecondsLeft / 60)}:
-                          {String(dwellSecondsLeft % 60).padStart(2, "0")} left
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                        <div
-                          className="h-full bg-emerald-400 transition-all duration-500 ease-out"
-                          style={{ width: `${dwellPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => toggleTours(mission.id)}
-                    className="mt-4 w-full flex items-center justify-between text-sm text-emerald-400/90 hover:text-emerald-400 border border-zinc-700 rounded-lg px-3 py-2"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Route className="w-4 h-4" />
-                      Tours including this sight
-                      {tours && totalTours > 0 && (
-                        <span className="text-zinc-500">({totalTours})</span>
-                      )}
-                    </span>
-                    {isExpanded ? (
-                      <ChevronUp className="w-4 h-4" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4" />
-                    )}
-                  </button>
-
-                  {isExpanded && (
-                    <div className="mt-3 space-y-2 border-t border-zinc-800 pt-3">
-                      {loadingToursId === mission.id ? (
-                        <div className="flex justify-center py-4">
-                          <Spinner className="w-5 h-5 text-emerald-400" />
-                        </div>
-                      ) : totalTours === 0 ? (
-                        <p className="text-xs text-zinc-500">
-                          No tours linked yet. Moderator can attach this sight to a trip template.
-                        </p>
-                      ) : (
-                        <>
-                          {tours?.tripTemplates.map((t) => (
-                            <Link
-                              key={t.id}
-                              href={`/tours/${t.id}`}
-                              className="block rounded-lg bg-zinc-800/50 px-3 py-2 text-sm hover:bg-zinc-800 transition-colors"
-                            >
-                              <p className="text-zinc-200 font-medium">{t.name}</p>
-                              {t.companyName && (
-                                <p className="text-xs text-zinc-500">{t.companyName}</p>
-                              )}
-                              <span className="text-[10px] uppercase text-[#F4C64D] tracking-wide">
-                                Trip template →
-                              </span>
-                            </Link>
-                          ))}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

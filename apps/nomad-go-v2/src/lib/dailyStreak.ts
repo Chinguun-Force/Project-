@@ -94,3 +94,8 @@ export function recordDailyCheckin(userId: string): number {
   write(userId, { count: next, lastCheckin: today });
   return next;
 }
+
+/** True when the user already claimed today's Road Blessing on this device. */
+export function hasCheckedInToday(userId: string): boolean {
+  return read(userId)?.lastCheckin === localDayKey();
+}

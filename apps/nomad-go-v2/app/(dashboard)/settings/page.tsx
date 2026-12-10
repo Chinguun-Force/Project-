@@ -112,8 +112,8 @@ export default function Settings() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#1A1D26]">
-        <p className="text-[#A0A0B0]">Please login to access settings</p>
+      <div className="min-h-screen flex items-center justify-center bg-nomad-bg">
+        <p className="text-nomad-muted">Please login to access settings</p>
       </div>
     );
   }
@@ -127,15 +127,15 @@ export default function Settings() {
     !isStaffRole && (showModeratorPanelNav || showAdminPanelNav);
 
   return (
-    <div className="min-h-screen bg-[#1A1D26]">
+    <div className="min-h-screen bg-nomad-bg">
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
-            <SettingsIcon className="w-6 h-6 text-[#F4C64D]" />
+            <SettingsIcon className="w-6 h-6 text-nomad-lime" />
             Settings
           </h1>
-          <p className="text-sm text-[#A0A0B0]">
+          <p className="text-sm text-nomad-muted">
             Customize your Nomad-Go experience
           </p>
         </div>
@@ -144,11 +144,11 @@ export default function Settings() {
         {/* <button
           type="button"
           onClick={() => router.push("/profile")}
-          className="w-full text-left bg-[#322F36]/80 rounded-xl border border-[#322F36] p-4 mb-6 flex items-center gap-4 hover:border-[#F4C64D]/40 hover:bg-[#322F36] transition-colors"
+          className="w-full text-left bg-nomad-surface/80 rounded-xl border border-nomad-line p-4 mb-6 flex items-center gap-4 hover:border-nomad-lime/40 hover:bg-nomad-surface transition-colors"
         >
-          <Avatar className="w-12 h-12 border-2 border-[#F4C64D]/30">
+          <Avatar className="w-12 h-12 border-2 border-nomad-lime/30">
             <AvatarImage src={user.user_metadata?.avatar_url as string} />
-            <AvatarFallback className="bg-[#1A1D26] text-[#F4C64D]">
+            <AvatarFallback className="bg-nomad-bg text-nomad-lime">
               {profileName.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -156,26 +156,26 @@ export default function Settings() {
             <p className="text-sm font-semibold text-white truncate">
               {profileName}
             </p>
-            <p className="text-xs text-[#A0A0B0] flex items-center gap-1">
+            <p className="text-xs text-nomad-muted flex items-center gap-1">
               <User className="w-3 h-3" />
               View your profile & stats
             </p>
           </div>
-          <ChevronRight className="w-5 h-5 text-[#A0A0B0]" />
+          <ChevronRight className="w-5 h-5 text-nomad-muted" />
         </button> */}
 
         {/* Daily Login Bonus */}
-        {/* <div className="bg-gradient-to-r from-[#F4C64D]/10 to-[#A8C69F]/10 rounded-xl border border-[#F4C64D]/20 p-4 mb-6">
+        {/* <div className="bg-gradient-to-r from-nomad-lime/10 to-nomad-sky/10 rounded-xl border border-nomad-lime/20 p-4 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#F4C64D]/20 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-[#F4C64D]" />
+              <div className="w-10 h-10 rounded-full bg-nomad-lime/20 flex items-center justify-center">
+                <Shield className="w-5 h-5 text-nomad-lime" />
               </div>
               <div>
                 <p className="text-sm font-medium text-white">
                   Daily Login Bonus
                 </p>
-                <p className="text-xs text-[#A0A0B0]">
+                <p className="text-xs text-nomad-muted">
                   Claim your daily XP and points reward
                 </p>
               </div>
@@ -183,7 +183,7 @@ export default function Settings() {
             <Button
               onClick={() => dailyLoginMutation.mutate()}
               disabled={dailyLoginMutation.isPending}
-              className="bg-[#F4C64D] hover:bg-[#F4C64D]/90 text-[#1A1D26] font-semibold"
+              className="bg-nomad-lime hover:bg-nomad-lime/90 text-nomad-bg font-semibold"
             >
               {dailyLoginMutation.isPending ? "Claiming..." : "Claim"}
             </Button>
@@ -191,23 +191,23 @@ export default function Settings() {
         </div> */}
 
         {showIosInstallSection ? (
-          <div className="bg-gradient-to-r from-emerald-500/10 to-[#A8C69F]/10 rounded-xl border border-emerald-500/25 p-4 mb-6">
+          <div className="bg-gradient-to-r from-nomad-lime/10 to-nomad-sky/10 rounded-xl border border-nomad-lime/25 p-4 mb-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-                <Smartphone className="w-5 h-5 text-emerald-400" />
+              <div className="w-10 h-10 rounded-full bg-nomad-lime/20 flex items-center justify-center shrink-0">
+                <Smartphone className="w-5 h-5 text-nomad-lime" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-white">
                   Install on iPhone / iPad
                 </p>
-                <p className="text-xs text-[#A0A0B0] mt-1">
+                <p className="text-xs text-nomad-muted mt-1">
                   Add Nomad-Go to your home screen via Safari.
                 </p>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowIosGuide(true)}
-                  className="mt-3 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+                  className="mt-3 border-nomad-lime/40 text-nomad-lime hover:bg-nomad-lime/10 hover:text-nomad-lime"
                 >
                   View install guide
                   <ChevronRight className="w-4 h-4 ml-1" />
@@ -224,20 +224,20 @@ export default function Settings() {
         />
 
         {/* Preferences */}
-        <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] mb-6">
-          <div className="p-4 border-b border-[#1A1D26]">
+        <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line mb-6">
+          <div className="p-4 border-b border-nomad-bg">
             <h2 className="text-sm font-semibold text-white uppercase tracking-wider">
               Preferences
             </h2>
           </div>
 
-          <div className="divide-y divide-[#1A1D26]">
+          <div className="divide-y divide-nomad-bg">
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <Volume2 className="w-4 h-4 text-[#A8C69F]" />
+                <Volume2 className="w-4 h-4 text-nomad-sky" />
                 <div>
                   <p className="text-sm text-white">Sound Effects</p>
-                  <p className="text-xs text-[#A0A0B0]">
+                  <p className="text-xs text-nomad-muted">
                     Play sounds during gameplay
                   </p>
                 </div>
@@ -250,14 +250,14 @@ export default function Settings() {
 
             <div className="flex items-start justify-between gap-3 p-4">
               <div className="flex items-start gap-3 min-w-0">
-                <Bell className="w-4 h-4 text-[#F4C64D] mt-0.5 shrink-0" />
+                <Bell className="w-4 h-4 text-nomad-lime mt-0.5 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-sm text-white">Notifications</p>
-                  <p className="text-xs text-[#A0A0B0]">
+                  <p className="text-xs text-nomad-muted">
                     Quest, mission & guide push alerts
                   </p>
                   {notifReason && !notifications && (
-                    <p className="mt-1 text-xs text-[#F4C64D]/90 leading-snug">
+                    <p className="mt-1 text-xs text-nomad-lime/90 leading-snug">
                       {notifReason}
                     </p>
                   )}
@@ -273,10 +273,10 @@ export default function Settings() {
 
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <Moon className="w-4 h-4 text-[#A0A0B0]" />
+                <Moon className="w-4 h-4 text-nomad-muted" />
                 <div>
                   <p className="text-sm text-white">Dark Mode</p>
-                  <p className="text-xs text-[#A0A0B0]">
+                  <p className="text-xs text-nomad-muted">
                     Always use dark theme
                   </p>
                 </div>
@@ -286,10 +286,10 @@ export default function Settings() {
 
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-[#F2994A]" />
+                <MapPin className="w-4 h-4 text-nomad-ember" />
                 <div>
                   <p className="text-sm text-white">Location Sharing</p>
-                  <p className="text-xs text-[#A0A0B0]">
+                  <p className="text-xs text-nomad-muted">
                     Share GPS for mission detection
                   </p>
                 </div>
@@ -303,30 +303,30 @@ export default function Settings() {
         </div>
 
         {/* Account */}
-        {/* <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] mb-6">
-          <div className="p-4 border-b border-[#1A1D26]">
+        {/* <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line mb-6">
+          <div className="p-4 border-b border-nomad-bg">
             <h2 className="text-sm font-semibold text-white uppercase tracking-wider">
               Account
             </h2>
           </div>
 
-          <div className="divide-y divide-[#1A1D26]">
+          <div className="divide-y divide-nomad-bg">
             <div className="p-4">
               <div className="flex items-center gap-3 mb-2">
-                <Info className="w-4 h-4 text-[#A0A0B0]" />
+                <Info className="w-4 h-4 text-nomad-muted" />
                 <p className="text-sm text-white">Account Info</p>
               </div>
               <div className="ml-7 space-y-1">
-                <p className="text-xs text-[#A0A0B0]">
+                <p className="text-xs text-nomad-muted">
                   Name: {(user.user_metadata?.playerName || user.user_metadata?.full_name || user.email?.split('@')[0]) ?? "Not set"}
                 </p>
-                <p className="text-xs text-[#A0A0B0]">
+                <p className="text-xs text-nomad-muted">
                   Email: {user.email ?? "Not set"}
                 </p>
-                <p className="text-xs text-[#A0A0B0]">
+                <p className="text-xs text-nomad-muted">
                   Role: {user.user_metadata?.role as string ?? "user"}
                 </p>
-                <p className="text-xs text-[#A0A0B0]">
+                <p className="text-xs text-nomad-muted">
                   Joined:{" "}
                   {user.created_at
                     ? new Date(user.created_at).toLocaleDateString()
@@ -339,37 +339,37 @@ export default function Settings() {
 
         {/* Panels (staff access for non-staff accounts) */}
         {showPanelLinks ? (
-          <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] mb-6">
-            <div className="p-4 border-b border-[#1A1D26]">
+          <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line mb-6">
+            <div className="p-4 border-b border-nomad-bg">
               <h2 className="text-sm font-semibold text-white uppercase tracking-wider">
                 Panels
               </h2>
             </div>
-            <div className="divide-y divide-[#1A1D26]">
+            <div className="divide-y divide-nomad-bg">
               {showModeratorPanelNav ? (
                 <button
                   type="button"
                   onClick={() => router.push("/moderator")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-[#1A1D26]/50 transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-nomad-bg/50 transition-colors"
                 >
                   <span className="flex items-center gap-3 text-sm text-white">
-                    <UserCog className="w-4 h-4 text-[#A8C69F]" />
+                    <UserCog className="w-4 h-4 text-nomad-sky" />
                     Moderator Panel
                   </span>
-                  <ChevronRight className="w-4 h-4 text-[#A0A0B0]" />
+                  <ChevronRight className="w-4 h-4 text-nomad-muted" />
                 </button>
               ) : null}
               {showAdminPanelNav ? (
                 <button
                   type="button"
                   onClick={() => router.push("/admin")}
-                  className="w-full flex items-center justify-between p-4 hover:bg-[#1A1D26]/50 transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-nomad-bg/50 transition-colors"
                 >
                   <span className="flex items-center gap-3 text-sm text-white">
-                    <Shield className="w-4 h-4 text-[#F4C64D]" />
+                    <Shield className="w-4 h-4 text-nomad-lime" />
                     Admin Panel
                   </span>
-                  <ChevronRight className="w-4 h-4 text-[#A0A0B0]" />
+                  <ChevronRight className="w-4 h-4 text-nomad-muted" />
                 </button>
               ) : null}
             </div>

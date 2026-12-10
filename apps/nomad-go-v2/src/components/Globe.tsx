@@ -48,9 +48,9 @@ function GlobeMesh() {
 
   const globeMaterial = useMemo(() => {
     return new THREE.MeshPhongMaterial({
-      color: new THREE.Color("#1A1D26"),
+      color: new THREE.Color("#0E1320"),
       emissive: new THREE.Color("#0a0c12"),
-      specular: new THREE.Color("#F4C64D"),
+      specular: new THREE.Color("#B6F36A"),
       shininess: 30,
       transparent: true,
       opacity: 0.95,
@@ -68,7 +68,7 @@ function GlobeMesh() {
       <mesh>
         <sphereGeometry args={[2.08, 64, 64]} />
         <meshBasicMaterial
-          color={new THREE.Color("#A8C69F")}
+          color={new THREE.Color("#5CC8FF")}
           transparent
           opacity={0.08}
           side={THREE.BackSide}
@@ -79,7 +79,7 @@ function GlobeMesh() {
       <mesh>
         <sphereGeometry args={[2.12, 64, 64]} />
         <meshBasicMaterial
-          color={new THREE.Color("#F4C64D")}
+          color={new THREE.Color("#B6F36A")}
           transparent
           opacity={0.04}
           side={THREE.BackSide}
@@ -95,7 +95,7 @@ function GlobeMesh() {
             <mesh>
               <sphereGeometry args={[0.03, 8, 8]} />
               <meshBasicMaterial
-                color={new THREE.Color("#F4C64D")}
+                color={new THREE.Color("#B6F36A")}
                 transparent
                 opacity={0.9}
               />
@@ -104,7 +104,7 @@ function GlobeMesh() {
             <mesh>
               <ringGeometry args={[0.04, 0.06, 16]} />
               <meshBasicMaterial
-                color={new THREE.Color("#A8C69F")}
+                color={new THREE.Color("#5CC8FF")}
                 transparent
                 opacity={0.5}
                 side={THREE.DoubleSide}
@@ -118,7 +118,7 @@ function GlobeMesh() {
       <mesh>
         <sphereGeometry args={[2.01, 32, 32]} />
         <meshBasicMaterial
-          color={new THREE.Color("#A8C69F")}
+          color={new THREE.Color("#5CC8FF")}
           transparent
           opacity={0.06}
           wireframe
@@ -133,7 +133,7 @@ function Scene() {
     <>
       <ambientLight intensity={0.3} />
       <directionalLight position={[5, 3, 5]} intensity={1} color="#ffffff" />
-      <pointLight position={[-5, -3, -5]} intensity={0.3} color="#F4C64D" />
+      <pointLight position={[-5, -3, -5]} intensity={0.3} color="#B6F36A" />
       <GlobeMesh />
       <Stars
         radius={100}

@@ -18,10 +18,10 @@ type QuestTypeConfigFormProps = {
 };
 
 const fieldClass =
-  "bg-[#1A1D26] border-[#322F36] text-white mt-1 focus-visible:ring-emerald-500/40";
-const labelClass = "text-sm text-[#A0A0B0]";
+  "bg-nomad-bg border-nomad-line text-white mt-1 focus-visible:ring-nomad-lime/40";
+const labelClass = "text-sm text-nomad-muted";
 const sectionClass =
-  "rounded-xl border border-emerald-500/20 bg-[#252830]/60 p-4 space-y-3";
+  "rounded-xl border border-nomad-lime/20 bg-nomad-surface/60 p-4 space-y-3";
 
 export default function QuestTypeConfigForm({
   executionType,
@@ -35,7 +35,7 @@ export default function QuestTypeConfigForm({
     case "PHOTO":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             Photo geofence (EXIF GPS validation)
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -82,7 +82,7 @@ export default function QuestTypeConfigForm({
     case "QUIZ":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             Quiz — free-text answer
           </p>
           <div>
@@ -92,7 +92,7 @@ export default function QuestTypeConfigForm({
               onChange={(e) =>
                 patch({ quiz: { ...config.quiz, question: e.target.value } })
               }
-              className="w-full rounded-md border border-[#322F36] bg-[#1A1D26] text-white p-2 mt-1 min-h-[72px] focus:outline-none focus:border-emerald-500/50"
+              className="w-full rounded-md border border-nomad-line bg-nomad-bg text-white p-2 mt-1 min-h-[72px] focus:outline-none focus:border-nomad-lime/50"
               placeholder="What is the traditional Mongolian dwelling called?"
             />
           </div>
@@ -107,7 +107,7 @@ export default function QuestTypeConfigForm({
               className={fieldClass}
             />
           </div>
-          <p className="text-[11px] text-[#6b7280]">
+          <p className="text-[11px] text-nomad-muted">
             Answer is matched case-insensitively and hashed (SHA-256) — never stored in plain text.
             The traveler types their answer in a text box.
           </p>
@@ -117,7 +117,7 @@ export default function QuestTypeConfigForm({
     case "CHOICE":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             Choice — multiple-choice test
           </p>
           <div>
@@ -127,7 +127,7 @@ export default function QuestTypeConfigForm({
               onChange={(e) =>
                 patch({ choice: { ...config.choice, question: e.target.value } })
               }
-              className="w-full rounded-md border border-[#322F36] bg-[#1A1D26] text-white p-2 mt-1 min-h-[72px] focus:outline-none focus:border-emerald-500/50"
+              className="w-full rounded-md border border-nomad-line bg-nomad-bg text-white p-2 mt-1 min-h-[72px] focus:outline-none focus:border-nomad-lime/50"
               placeholder="Which mountain is sacred to Mongolians?"
             />
           </div>
@@ -142,7 +142,7 @@ export default function QuestTypeConfigForm({
                   onChange={() =>
                     patch({ choice: { ...config.choice, correctOptionId: opt.id } })
                   }
-                  className="accent-emerald-500"
+                  className="accent-nomad-lime"
                   title="Mark as correct"
                 />
                 <Input
@@ -178,7 +178,7 @@ export default function QuestTypeConfigForm({
                         : config.choice.correctOptionId;
                     patch({ choice: { ...config.choice, options, correctOptionId } });
                   }}
-                  className="text-[#A0A0B0] hover:text-red-400 h-9 w-9 p-0"
+                  className="text-nomad-muted hover:text-red-400 h-9 w-9 p-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -198,12 +198,12 @@ export default function QuestTypeConfigForm({
                   },
                 });
               }}
-              className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+              className="border-nomad-lime/30 text-nomad-lime hover:bg-nomad-lime/10"
             >
               <Plus className="w-4 h-4 mr-1" /> Add option
             </Button>
           </div>
-          <p className="text-[11px] text-[#6b7280]">
+          <p className="text-[11px] text-nomad-muted">
             Correct option ID is hashed (SHA-256) before save — never stored in plain text.
           </p>
         </div>
@@ -212,7 +212,7 @@ export default function QuestTypeConfigForm({
     case "QR_SCAN":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             QR verification token
           </p>
           <div>
@@ -232,13 +232,13 @@ export default function QuestTypeConfigForm({
                 onClick={() =>
                   patch({ qr: { verificationToken: generateVerificationToken() } })
                 }
-                className="shrink-0 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                className="shrink-0 border-nomad-lime/30 text-nomad-lime hover:bg-nomad-lime/10"
               >
                 <Dices className="w-4 h-4 mr-1" /> Generate
               </Button>
             </div>
           </div>
-          <p className="text-[11px] text-[#6b7280]">
+          <p className="text-[11px] text-nomad-muted">
             Encode this token in the guide/merchant QR code for instant local validation.
           </p>
         </div>
@@ -247,7 +247,7 @@ export default function QuestTypeConfigForm({
     case "AUDIO":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             Voice capture (Whisper sync on reconnect)
           </p>
           <div>
@@ -279,7 +279,7 @@ export default function QuestTypeConfigForm({
     case "TIME_BOUND":
       return (
         <div className={sectionClass}>
-          <p className="text-xs uppercase tracking-wider text-emerald-400/80 font-medium">
+          <p className="text-xs uppercase tracking-wider text-nomad-lime/80 font-medium">
             Execution time window
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -319,7 +319,7 @@ export default function QuestTypeConfigForm({
                   timeBound: { ...config.timeBound, timezone: e.target.value },
                 })
               }
-              className="w-full h-10 mt-1 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3 focus:outline-none focus:border-emerald-500/50"
+              className="w-full h-10 mt-1 bg-nomad-bg text-white rounded-md border border-nomad-line px-3 focus:outline-none focus:border-nomad-lime/50"
             >
               {QUEST_TIMEZONES.map((tz) => (
                 <option key={tz} value={tz}>

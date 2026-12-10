@@ -269,7 +269,7 @@ export default function Quests() {
   const visibleCount = filteredQuests.filter((q) => q.isVisible).length;
 
   return (
-    <div className="min-h-screen bg-[#1A1D26] relative overflow-hidden">
+    <div className="relative">
       {showCalibration && calibrationData && (
         <RankCalibration
           oldRank={calibrationData.oldRank}
@@ -286,114 +286,27 @@ export default function Quests() {
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
-            <MapPin className="w-6 h-6 text-[#10B981]" />
-            Quest Pool
-          </h1>
-          <p className="text-sm text-[#A0A0B0]">
-            Complete quests to earn XP and Shagai across Mongolia
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A0A0B0]" />
-            <Input
-              placeholder="Search quests..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 bg-[#322F36] border-[#322F36] text-white placeholder:text-[#A0A0B0] focus:border-[#10B981]/50 focus:ring-1 focus:ring-[#10B981]"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[160px] bg-[#322F36] border-[#322F36] text-white focus:ring-[#10B981]">
-                <Filter className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#322F36] border-[#322F36]">
-                <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="daily">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3 h-3 text-[#10B981]" />
-                    Daily
-                  </div>
-                </SelectItem>
-                <SelectItem value="location_specific">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3 h-3 text-[#F2994A]" />
-                    Location
-                  </div>
-                </SelectItem>
-                <SelectItem value="global">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-3 h-3 text-[#F4C64D]" />
-                    Global
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={logicFilter} onValueChange={setLogicFilter}>
-              <SelectTrigger className="w-[140px] bg-[#322F36] border-[#322F36] text-white focus:ring-[#10B981]">
-                <Sparkles className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Type" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#322F36] border-[#322F36]">
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="photo">Photo</SelectItem>
-                <SelectItem value="gps">GPS</SelectItem>
-                <SelectItem value="quiz">Quiz</SelectItem>
-                <SelectItem value="manual">Manual</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-sm text-[#A0A0B0]">
-            {visibleCount} quests available
-            {isPending ? " · syncing…" : ""}
-          </p>
-          {(categoryFilter !== "all" || logicFilter !== "all" || search) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setCategoryFilter("all");
-                setLogicFilter("all");
-                setSearch("");
-              }}
-              className="text-[#10B981] hover:text-[#10B981]/80 hover:bg-[#10B981]/10 text-xs"
-            >
-              Clear filters
-            </Button>
-          )}
-        </div>
+      <div className="mx-auto w-full max-w-md px-4 pb-8 pt-4 md:max-w-2xl">
+        <h1 className="text-2xl font-bold">Quests</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {visibleCount} available{isPending ? " · syncing…" : ""} · earn Shagai on your journey
+        </p>
+        <div className="mt-4" />
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-2xl overflow-hidden border border-[#322F36]">
-                <Skeleton className="h-40 w-full rounded-none bg-[#322F36]" />
-                <div className="p-4 space-y-3 bg-[#322F36]/50">
-                  <Skeleton className="h-5 w-2/3 bg-[#322F36]" />
-                  <Skeleton className="h-4 w-full bg-[#322F36]" />
-                  <Skeleton className="h-9 w-full bg-[#322F36]" />
-                </div>
-              </div>
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-2xl bg-nomad-surface" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative min-h-[500px]">
+          <div className="relative space-y-3">
             {filteredQuests?.map((quest) => (
               <div
                 key={quest.id}
                 className={`transition-all duration-500 ease-in-out origin-top ${
                   quest.isVisible
-                    ? "opacity-100 scale-100 h-auto mb-4"
+                    ? "opacity-100 scale-100 h-auto"
                     : "opacity-0 scale-95 h-0 overflow-hidden m-0 p-0 pointer-events-none absolute"
                 }`}
               >
@@ -424,10 +337,10 @@ export default function Quests() {
         )}
 
         {visibleCount === 0 && !isLoading && (
-          <div className="text-center py-16 bg-[#322F36]/20 rounded-2xl border border-[#322F36]/50">
-            <MapPin className="w-12 h-12 text-[#322F36] mx-auto mb-4" />
+          <div className="text-center py-16 bg-nomad-surface/20 rounded-2xl border border-nomad-line/50">
+            <MapPin className="w-12 h-12 text-nomad-surface mx-auto mb-4" />
             <p className="text-lg text-white mb-2">No active quests found</p>
-            <p className="text-sm text-[#A0A0B0]">
+            <p className="text-sm text-nomad-muted">
               Get closer to a mission location or check your filters!
             </p>
           </div>

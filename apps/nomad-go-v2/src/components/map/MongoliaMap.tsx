@@ -33,11 +33,11 @@ interface MongoliaMapProps {
 export default function MongoliaMap({ selected, onSelect, viewMode }: MongoliaMapProps) {
   const aimagClass = (name: string) =>
     `cursor-pointer transition-all duration-200 ${
-      selected?.name === name ? 'fill-[#A8C69F]/30 stroke-[#A8C69F] stroke-[2px]' : 'fill-[#322F36] stroke-[#322F36]/50'
-    } hover:fill-[#A8C69F]/40 hover:stroke-[#A8C69F] hover:stroke-[1.5px]`;
+      selected?.name === name ? 'fill-nomad-sky/30 stroke-nomad-sky stroke-[2px]' : 'fill-nomad-surface stroke-nomad-surface/50'
+    } hover:fill-nomad-sky/40 hover:stroke-nomad-sky hover:stroke-[1.5px]`;
 
   return (
-    <svg viewBox="0 0 800 360" className="w-full block rounded-xl bg-[#1A1D26] border border-[#322F36]/50">
+    <svg viewBox="0 0 800 360" className="w-full block rounded-xl bg-nomad-bg border border-nomad-line/50">
       <path d="M10 50 L70 30 L110 60 L80 80 L30 80 L10 60 Z" className={aimagClass('Баян-Өлгий')} onClick={() => onSelect(AIMAGS.find((a) => a.name === 'Баян-Өлгий') || null)} />
       <path d="M30 80 L110 60 L130 90 L120 120 L80 130 L40 115 Z" className={aimagClass('Увс')} onClick={() => onSelect(AIMAGS.find((a) => a.name === 'Увс') || null)} />
       <path d="M80 80 L130 60 L160 80 L165 120 L130 130 L80 130 L80 100 Z" className={aimagClass('Ховд')} onClick={() => onSelect(AIMAGS.find((a) => a.name === 'Ховд') || null)} />
@@ -60,8 +60,8 @@ export default function MongoliaMap({ selected, onSelect, viewMode }: MongoliaMa
       <path d="M510 55 L610 50 L630 120 L565 130 L510 120 Z" className={aimagClass('Дорнод')} onClick={() => onSelect(AIMAGS.find((a) => a.name === 'Дорнод') || null)} />
       <path d="M455 130 L525 125 L545 185 L480 200 L445 175 Z" className={aimagClass('Сүхбаатар')} onClick={() => onSelect(AIMAGS.find((a) => a.name === 'Сүхбаатар') || null)} />
 
-      <circle cx="393" cy="108" r="5.5" fill="#A8C69F" stroke="white" strokeWidth="2" />
-      <text x="393" y="100" textAnchor="middle" fontSize="7" fill="#A8C69F" fontWeight="700">УБ</text>
+      <circle cx="393" cy="108" r="5.5" fill="#5CC8FF" stroke="white" strokeWidth="2" />
+      <text x="393" y="100" textAnchor="middle" fontSize="7" fill="#5CC8FF" fontWeight="700">УБ</text>
 
       {viewMode === 'camp' && Object.entries(CAMP_DOTS).map(([province, dots]) =>
         dots.map((dot, i) => (
@@ -70,7 +70,7 @@ export default function MongoliaMap({ selected, onSelect, viewMode }: MongoliaMa
             cx={dot.cx}
             cy={dot.cy}
             r={3.5}
-            fill={dot.premium ? '#F4C64D' : '#A8C69F'}
+            fill={dot.premium ? '#B6F36A' : '#5CC8FF'}
             stroke="white"
             strokeWidth={1.5}
             className="cursor-pointer"

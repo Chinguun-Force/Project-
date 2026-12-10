@@ -14,9 +14,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { UserPlus, Users, Clock, X } from "lucide-react";
 
 const roleBadge: Record<string, string> = {
-  moderator: "bg-[#F2994A]/20 text-[#F2994A] border-[#F2994A]/30",
-  guide: "bg-[#A8C69F]/20 text-[#A8C69F] border-[#A8C69F]/30",
-  tourist: "bg-[#322F36] text-[#A0A0B0] border-[#322F36]",
+  moderator: "bg-nomad-ember/20 text-nomad-ember border-nomad-ember/30",
+  guide: "bg-nomad-sky/20 text-nomad-sky border-nomad-sky/30",
+  tourist: "bg-nomad-surface text-nomad-muted border-nomad-line",
 };
 
 export default function ModeratorTeamPage() {
@@ -78,7 +78,7 @@ export default function ModeratorTeamPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-24">
-        <Spinner className="w-8 h-8 text-[#F4C64D]" />
+        <Spinner className="w-8 h-8 text-nomad-lime" />
       </div>
     );
   }
@@ -86,26 +86,26 @@ export default function ModeratorTeamPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold text-white mb-1 flex items-center gap-2">
-        <Users className="w-6 h-6 text-[#F4C64D]" />
+        <Users className="w-6 h-6 text-nomad-lime" />
         Team
       </h1>
-      <p className="text-sm text-[#A0A0B0] mb-6">
+      <p className="text-sm text-nomad-muted mb-6">
         Company staff and field guides. Admin approves guide accounts; you send hire invites and
         guides confirm before joining.
       </p>
 
       <section className="mb-8">
-        <h2 className="text-sm font-semibold text-[#A0A0B0] mb-3 uppercase tracking-wide">
+        <h2 className="text-sm font-semibold text-nomad-muted mb-3 uppercase tracking-wide">
           Your company
         </h2>
         <ul className="space-y-2">
           {team.length === 0 ? (
-            <li className="text-sm text-[#A0A0B0]">No team members yet.</li>
+            <li className="text-sm text-nomad-muted">No team members yet.</li>
           ) : (
             team.map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between rounded-lg bg-[#322F36]/60 border border-[#322F36] px-4 py-3"
+                className="flex items-center justify-between rounded-lg bg-nomad-surface/60 border border-nomad-line px-4 py-3"
               >
                 <span className="text-white text-sm">{m.full_name ?? m.id.slice(0, 8)}</span>
                 <span
@@ -121,7 +121,7 @@ export default function ModeratorTeamPage() {
 
       {pending.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-sm font-semibold text-[#A0A0B0] mb-3 uppercase tracking-wide flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-nomad-muted mb-3 uppercase tracking-wide flex items-center gap-2">
             <Clock className="w-4 h-4" />
             Pending invitations
           </h2>
@@ -129,18 +129,18 @@ export default function ModeratorTeamPage() {
             {pending.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center justify-between gap-3 rounded-lg bg-[#F4C64D]/10 border border-[#F4C64D]/20 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-lg bg-nomad-lime/10 border border-nomad-lime/20 px-4 py-3"
               >
                 <div>
                   <p className="text-sm text-white">{p.guide_name}</p>
-                  <p className="text-xs text-[#A0A0B0]">{p.guide_email ?? "Awaiting guide response"}</p>
+                  <p className="text-xs text-nomad-muted">{p.guide_email ?? "Awaiting guide response"}</p>
                 </div>
                 <Button
                   size="sm"
                   variant="ghost"
                   disabled={cancellingId === p.id}
                   onClick={() => handleCancel(p.id)}
-                  className="text-[#A0A0B0] hover:text-white shrink-0"
+                  className="text-nomad-muted hover:text-white shrink-0"
                 >
                   {cancellingId === p.id ? (
                     <Spinner className="w-4 h-4" />
@@ -158,12 +158,12 @@ export default function ModeratorTeamPage() {
       )}
 
       <section>
-        <h2 className="text-sm font-semibold text-[#A0A0B0] mb-3 uppercase tracking-wide flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-nomad-muted mb-3 uppercase tracking-wide flex items-center gap-2">
           <UserPlus className="w-4 h-4" />
           Invite unassigned guides
         </h2>
         {candidates.length === 0 ? (
-          <p className="text-sm text-[#A0A0B0]">
+          <p className="text-sm text-nomad-muted">
             No unassigned guides available. Admin must set a user&apos;s role to guide first; they
             appear here until a company hires them.
           </p>
@@ -172,17 +172,17 @@ export default function ModeratorTeamPage() {
             {candidates.map((c) => (
               <li
                 key={c.id}
-                className="flex items-center justify-between gap-3 rounded-lg bg-[#322F36]/40 border border-[#322F36] px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-lg bg-nomad-surface/40 border border-nomad-line px-4 py-3"
               >
                 <div>
                   <p className="text-sm text-white">{c.full_name ?? "Unnamed"}</p>
-                  <p className="text-xs text-[#A0A0B0]">{c.email}</p>
+                  <p className="text-xs text-nomad-muted">{c.email}</p>
                 </div>
                 <Button
                   size="sm"
                   disabled={hiringId === c.id}
                   onClick={() => handleHire(c.id)}
-                  className="bg-[#A8C69F] text-[#1A1D26] shrink-0"
+                  className="bg-nomad-sky text-nomad-bg shrink-0"
                 >
                   {hiringId === c.id ? <Spinner className="w-4 h-4" /> : "Send invite"}
                 </Button>

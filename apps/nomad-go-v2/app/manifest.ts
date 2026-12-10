@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Explore the world with Nomad Go.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#10b981",
+    background_color: "#0E1320",
+    theme_color: "#0E1320",
     orientation: "portrait",
     icons: [
       {

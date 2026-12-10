@@ -1,9 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { NextResponse } from 'next/server';
-import {
-  completeJourneyStepAction,
-  completeQuestAction,
-} from '@/app/actions/gameActions';
+import { completeJourneyStepAction } from '@/app/actions/gameActions';
+import { completeQuestForUser } from '@/lib/rewards/grantRewards';
 import { DEFAULT_QUEST_XP_REWARD } from '@/lib/gamification';
 
 type QuestStepType = "check" | "text" | "photo";
@@ -179,7 +177,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const rewardResult = await completeQuestAction(user.id, questId);
+    const rewardResult = await completeQuestForUser(supabase, user.id, questId);
     if (!rewardResult.success) {
       return NextResponse.json(
         { error: 'error' in rewardResult ? rewardResult.error : 'Quest reward failed' },

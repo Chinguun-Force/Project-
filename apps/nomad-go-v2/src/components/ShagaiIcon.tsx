@@ -70,8 +70,8 @@ export function ShagaiIcon({
         // className={cn(
         //   "relative h-full w-full rounded-full",
         //   highlight
-        //     ? "shadow-[0_0_24px_rgba(52,211,153,0.55)]"
-        //     : "shadow-[0_0_14px_rgba(52,211,153,0.3)]",
+        //     ? "shadow-[0_0_24px_rgba(182,243,106,0.55)]"
+        //     : "shadow-[0_0_14px_rgba(182,243,106,0.3)]",
         // )}
       >
         <Image
@@ -83,8 +83,8 @@ export function ShagaiIcon({
             "pointer-events-none select-none object-contain origin-center",
             zoom,
             highlight
-              ? "drop-shadow-[0_0_18px_rgba(16,185,129,0.75)]"
-              : "drop-shadow-[0_0_12px_rgba(52,211,153,0.45)]",
+              ? "drop-shadow-[0_0_14px_rgba(92,200,255,0.55)]"
+              : "drop-shadow-[0_0_6px_rgba(92,200,255,0.25)]",
           )}
           priority={size === "lg" || size === "xl"}
         />

@@ -106,8 +106,8 @@ export default function Login() {
         <NomadBootScreen message={bootMessage} submessage={bootSubmessage} />
       ) : null}
 
-      <div className="min-h-screen flex items-center justify-center bg-[#322F36] p-4">
-        <Card className="w-full max-w-sm bg-[#322F36] border-gray-700 text-white shadow-2xl">
+      <div className="min-h-screen flex items-center justify-center bg-nomad-surface p-4">
+        <Card className="w-full max-w-sm bg-nomad-surface border-gray-700 text-white shadow-2xl">
           <CardHeader className="text-center space-y-2">
             <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>
             <CardDescription className="text-gray-400">
@@ -124,7 +124,7 @@ export default function Login() {
                   placeholder="nomad@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-[#2a272e] border-gray-600 text-white placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                  className="bg-nomad-surface border-gray-600 text-white placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                   required
                   disabled={bootPhase !== "idle"}
                 />
@@ -136,18 +136,18 @@ export default function Login() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-[#2a272e] border-gray-600 text-white placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                  className="bg-nomad-surface border-gray-600 text-white placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                   required
                   disabled={bootPhase !== "idle"}
                 />
               </div>
               <Button
                 type="submit"
-                className="w-full bg-[#A8C69F] hover:bg-[#8eb084] text-[#322F36] font-semibold transition-colors"
+                className="w-full bg-nomad-sky hover:bg-nomad-sky text-nomad-surface font-semibold transition-colors"
                 disabled={bootPhase !== "idle"}
               >
                 {bootPhase !== "idle" ? (
-                  <Spinner className="w-4 h-4 text-[#322F36]" />
+                  <Spinner className="w-4 h-4 text-nomad-surface" />
                 ) : (
                   "Sign In"
                 )}
@@ -157,7 +157,7 @@ export default function Login() {
           <CardFooter className="flex flex-col space-y-4">
             <div className="text-sm text-center text-gray-400">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-[#A8C69F] hover:underline hover:text-[#8eb084]">
+              <Link href="/signup" className="text-nomad-sky hover:underline hover:text-nomad-sky">
                 Sign up
               </Link>
             </div>

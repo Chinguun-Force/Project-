@@ -29,19 +29,19 @@ export default function GuideShell({
     exact ? pathname === path : pathname.startsWith(path);
 
   return (
-    <div className="min-h-screen bg-[#1A1D26] text-white flex">
-      <aside className="hidden md:flex w-56 flex-col border-r border-[#322F36] shrink-0">
+    <div className="min-h-screen bg-nomad-bg text-white flex">
+      <aside className="hidden md:flex w-56 flex-col border-r border-nomad-line shrink-0">
         <div
-          className="px-4 py-5 border-b border-[#322F36] cursor-pointer"
+          className="px-4 py-5 border-b border-nomad-line cursor-pointer"
           onClick={() => router.push("/guide")}
         >
           <div className="flex items-center gap-2">
-            <Compass className="w-6 h-6 text-[#A8C69F]" />
+            <Compass className="w-6 h-6 text-nomad-sky" />
             <span className="font-bold text-sm">
-              <span className="text-[#A8C69F]">Guide</span> panel
+              <span className="text-nomad-sky">Guide</span> panel
             </span>
           </div>
-          <p className="text-xs text-[#A0A0B0] mt-2 line-clamp-2">
+          <p className="text-xs text-nomad-muted mt-2 line-clamp-2">
             {awaitingCompany
               ? "Awaiting company — respond to invitations below"
               : (companyName ?? "Travel company")}
@@ -60,8 +60,8 @@ export default function GuideShell({
                 onClick={() => router.push(item.path)}
                 className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#A8C69F]/15 text-[#A8C69F]"
-                    : "text-[#A0A0B0] hover:text-white hover:bg-[#322F36]/60"
+                    ? "bg-nomad-sky/15 text-nomad-sky"
+                    : "text-nomad-muted hover:text-white hover:bg-nomad-surface/60"
                 }`}
               >
                 <item.icon className="w-4 h-4 shrink-0" />
@@ -70,10 +70,10 @@ export default function GuideShell({
             );
           })}
         </nav>
-        <div className="p-3 border-t border-[#322F36]">
+        <div className="p-3 border-t border-nomad-line">
           <Button
             variant="ghost"
-            className="w-full justify-start text-[#A0A0B0] hover:text-white"
+            className="w-full justify-start text-nomad-muted hover:text-white"
             onClick={() => logout()}
           >
             <LogOut className="w-4 h-4 mr-2" />
@@ -83,16 +83,16 @@ export default function GuideShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="md:hidden sticky top-0 z-40 bg-[#1A1D26]/95 border-b border-[#322F36] px-4 py-3 flex items-center justify-between">
+        <header className="md:hidden sticky top-0 z-40 bg-nomad-bg/95 border-b border-nomad-line px-4 py-3 flex items-center justify-between">
           <button
             type="button"
             onClick={() => router.push("/guide")}
-            className="flex items-center gap-2 text-sm font-semibold text-[#A8C69F]"
+            className="flex items-center gap-2 text-sm font-semibold text-nomad-sky"
           >
             <MapPin className="w-4 h-4" />
             My rooms
           </button>
-          <Button variant="ghost" size="sm" onClick={() => logout()} className="text-[#A0A0B0]">
+          <Button variant="ghost" size="sm" onClick={() => logout()} className="text-nomad-muted">
             <LogOut className="w-4 h-4" />
           </Button>
         </header>

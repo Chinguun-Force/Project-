@@ -34,7 +34,7 @@ export default function FloatingGains({
         id: id++,
         value: `+${Math.ceil(xpGained / Math.min(3, Math.ceil(xpGained / 50)))} XP`,
         x: originX + (Math.random() - 0.5) * 20,
-        color: "#A8C69F",
+        color: "#5CC8FF",
         delay: i * 0.15,
       });
     }
@@ -45,7 +45,7 @@ export default function FloatingGains({
         id: id++,
         value: `+${Math.ceil(pointsGained / Math.min(2, Math.ceil(pointsGained / 25)))} pts`,
         x: originX + (Math.random() - 0.5) * 20 + 10,
-        color: "#F4C64D",
+        color: "#B6F36A",
         delay: 0.3 + i * 0.15,
       });
     }

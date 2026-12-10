@@ -38,22 +38,22 @@ export default function EnergyCore({
         style={{
           width: s.w,
           height: s.w,
-          border: "2px solid #A8C69F",
-          background: "#1A1D26",
-          boxShadow: "0 0 15px rgba(168, 198, 159, 0.2)",
+          border: "2px solid #5CC8FF",
+          background: "#0E1320",
+          boxShadow: "0 0 15px rgba(92,200,255, 0.2)",
         }}
       >
         {/* Conic gradient fill */}
         <div
           className="absolute inset-0 rounded-full transition-all duration-1000 ease-out"
           style={{
-            background: `conic-gradient(from 0deg, #F4C64D ${animatedFill * 3.6}deg, transparent ${animatedFill * 3.6}deg)`,
+            background: `conic-gradient(from 0deg, #B6F36A ${animatedFill * 3.6}deg, transparent ${animatedFill * 3.6}deg)`,
             opacity: 0.6,
           }}
         />
         {/* Inner dark circle */}
         <div
-          className="absolute rounded-full bg-[#1A1D26] flex items-center justify-center"
+          className="absolute rounded-full bg-nomad-bg flex items-center justify-center"
           style={{
             width: s.w - 12,
             height: s.w - 12,
@@ -61,16 +61,16 @@ export default function EnergyCore({
         >
           <div className="flex flex-col items-center">
             <Zap
-              className="text-[#F4C64D] mb-0.5"
+              className="text-nomad-lime mb-0.5"
               size={s.icon}
               style={{
-                filter: "drop-shadow(0 0 4px rgba(244, 198, 77, 0.5))",
+                filter: "drop-shadow(0 0 4px rgba(182,243,106, 0.5))",
               }}
             />
             <span
               className={`${s.font} font-bold text-white font-mono-data`}
               style={{
-                textShadow: "0 0 8px rgba(244, 198, 77, 0.5)",
+                textShadow: "0 0 8px rgba(182,243,106, 0.5)",
               }}
             >
               {points}
@@ -83,12 +83,12 @@ export default function EnergyCore({
           style={{
             boxShadow:
               animatedFill > 80
-                ? "0 0 20px rgba(244, 198, 77, 0.6), inset 0 0 20px rgba(244, 198, 77, 0.2)"
+                ? "0 0 20px rgba(182,243,106, 0.6), inset 0 0 20px rgba(182,243,106, 0.2)"
                 : "none",
           }}
         />
       </div>
-      <span className="text-[10px] text-[#A0A0B0] uppercase tracking-wider font-medium">
+      <span className="text-[10px] text-nomad-muted uppercase tracking-wider font-medium">
         Fuel
       </span>
     </div>

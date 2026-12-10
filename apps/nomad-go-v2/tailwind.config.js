@@ -7,6 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        nomad: {
+          bg: "rgb(var(--nomad-bg) / <alpha-value>)",
+          surface: "rgb(var(--nomad-surface) / <alpha-value>)",
+          line: "rgb(var(--nomad-line) / <alpha-value>)",
+          lime: "rgb(var(--nomad-lime) / <alpha-value>)",
+          sky: "rgb(var(--nomad-sky) / <alpha-value>)",
+          text: "rgb(var(--nomad-text) / <alpha-value>)",
+          muted: "rgb(var(--nomad-muted) / <alpha-value>)",
+          ember: "rgb(var(--nomad-ember) / <alpha-value>)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

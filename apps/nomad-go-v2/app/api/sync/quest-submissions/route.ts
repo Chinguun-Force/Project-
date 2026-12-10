@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { completeQuestAction } from "@/app/actions/gameActions";
+import { completeQuestForUser } from "@/lib/rewards/grantRewards";
 import type { OfflineSubmission } from "@/types/sync";
 
 type RowPayload = {
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
 
       if (existing) continue;
 
-      const reward = await completeQuestAction(user.id, sub.questId);
+      const reward = await completeQuestForUser(supabase, user.id, sub.questId);
       if (reward?.success) {
         rewardedQuestIds.push(sub.questId);
 

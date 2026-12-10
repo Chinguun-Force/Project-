@@ -1,13 +1,29 @@
 'use server'
 import { createClient } from '@/utils/supabase/server'
-import { DEFAULT_QUEST_XP_REWARD } from '@/lib/gamification'
 import {
   extractMissionsFromTripJoin,
   formatTourCardMissions,
 } from '@/lib/tours/formatTourCard'
 import { mapRoomToActiveExpedition } from '@/lib/expedition/mapRoomToDashboard'
+import { mergeDays, type ItineraryDay } from '@/lib/tours/itineraryDay'
 import { sendPushToUsers } from '@/utils/notifications/webPush'
 import { MISSION_DWELL_MINUTES } from '@/lib/missionDwell'
+import { applyRewards, claimDailyCheckinForUser } from '@/lib/rewards/grantRewards'
+
+/**
+ * Exported functions in this file are public POST endpoints: a browser can call them
+ * with any arguments. Never trust a `userId` argument — check it against the session.
+ */
+async function isSessionUser(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  claimedUserId: string,
+): Promise<boolean> {
+  if (!claimedUserId) return false
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return Boolean(user && user.id === claimedUserId)
+}
 
 type TenantJoinRow = {
   name?: string
@@ -140,6 +156,9 @@ export async function completeMissionAction(userId: string, missionId: string) {
     return { success: false, error: 'Missing user or mission id' }
   }
   const supabase = await createClient()
+  if (!(await isSessionUser(supabase, userId))) {
+    return { success: false, error: 'Unauthorized' }
+  }
 
   const { data: mission, error: missionError } = await supabase
     .from('missions')
@@ -183,7 +202,7 @@ export async function completeMissionAction(userId: string, missionId: string) {
     return { success: false, error: 'Failed to record mission completion' }
   }
 
-  const reward = await grantUserRewardsAction(userId, xpReward, 0)
+  const reward = await applyRewards(supabase, userId, xpReward, 0)
 
   // Best-effort push (valuable when geofence dwell auto-completes in background).
   await sendPushToUsers([userId], {
@@ -378,7 +397,15 @@ export async function getTourDetailsAction(id: string) {
       master_activities (
         id,
         name,
-        default_sequence_order
+        default_sequence_order,
+        day_number,
+        start_time,
+        description
+      ),
+      trip_days (
+        day_number,
+        title,
+        location
       )
     `,
     )
@@ -397,25 +424,39 @@ export async function getTourDetailsAction(id: string) {
     trip.trip_missions as { missions: unknown }[],
   )
   const { missions } = formatTourCardMissions(missionList)
-  const activities = [...(trip.master_activities ?? [])].sort(
-    (a, b) => a.default_sequence_order - b.default_sequence_order,
+  type TemplateActivity = {
+    id: string
+    name: string
+    default_sequence_order: number
+    day_number: number | null
+    start_time: string | null
+    description: string | null
+  }
+  const activities = (trip.master_activities ?? []) as TemplateActivity[]
+  const days = mergeDays(
+    ((trip.trip_days ?? []) as ItineraryDay[]),
+    activities.map((a) => ({ day_number: a.day_number ?? 1 })),
   )
 
-  const journey_days = [
-    {
-      id: 'trip-itinerary',
-      day_number: 1,
-      title: trip.duration_days
-        ? `${trip.duration_days}-day expedition preview`
-        : 'Itinerary preview',
-      journey_steps: activities.map((act, stepIdx) => ({
+  const journey_days = days.map((d) => ({
+    id: `trip-day-${d.day_number}`,
+    day_number: d.day_number,
+    title: d.title,
+    location: d.location,
+    journey_steps: activities
+      .filter((a) => (a.day_number ?? 1) === d.day_number)
+      .sort((a, b) =>
+        (a.start_time ?? '99:99') === (b.start_time ?? '99:99')
+          ? a.default_sequence_order - b.default_sequence_order
+          : (a.start_time ?? '99:99').localeCompare(b.start_time ?? '99:99'),
+      )
+      .map((act) => ({
         id: act.id,
         title: act.name,
-        step_order: stepIdx,
-        time_slot: '',
+        time_slot: act.start_time ?? '',
+        description: act.description,
       })),
-    },
-  ]
+  }))
 
   const tenant = parseTenantJoin(trip.tenants)
   const company = marketplaceCompanyFromTenant(trip.tenant_id as string, tenant)
@@ -574,6 +615,7 @@ export async function getTouristActiveRoomAction(
       room_code,
       trip_id,
       status,
+      start_date,
       trips (
         title,
         location,
@@ -584,7 +626,11 @@ export async function getTouristActiveRoomAction(
         id,
         name,
         sequence_order,
-        status
+        status,
+        day_number,
+        start_time,
+        description,
+        status_note
       )
     `,
     )
@@ -603,16 +649,25 @@ export async function getTouristActiveRoomAction(
     image_url?: string | null
   } | null
 
-  const activities = (room.room_activities ?? []) as {
-    id: string
-    name: string
-    sequence_order: number
-    status: string
-  }[]
+  const activities = (room.room_activities ?? []) as Parameters<
+    typeof mapRoomToActiveExpedition
+  >[0]['activities']
+
+  const { data: days } = await supabase
+    .from('trip_days')
+    .select('day_number, title, location')
+    .eq('trip_id', room.trip_id)
+    .order('day_number')
 
   return mapRoomToActiveExpedition({
-    room: { id: room.id, room_code: room.room_code, trip_id: room.trip_id },
+    room: {
+      id: room.id,
+      room_code: room.room_code,
+      trip_id: room.trip_id,
+      start_date: (room.start_date as string | null) ?? null,
+    },
     trip,
+    days: (days ?? []) as ItineraryDay[],
     activities,
   })
 }
@@ -623,6 +678,9 @@ export async function completeRoomActivityAction(
   activityId: string,
 ) {
   const supabase = await createClient()
+  if (!(await isSessionUser(supabase, userId))) {
+    return { success: false as const, error: 'Unauthorized' }
+  }
 
   const { data, error } = await supabase.rpc('tourist_complete_room_activity', {
     p_activity_id: activityId,
@@ -635,113 +693,7 @@ export async function completeRoomActivityAction(
   const payload = data as { xp_reward?: number } | null
   const xp = Number(payload?.xp_reward ?? 25)
 
-  return grantUserRewardsAction(userId, xp, 0)
-}
-
-export async function grantUserRewardsAction(userId: string, baseXp: number, basePoints: number) {
-  const supabase = await createClient();
-  
-  // Get current user stats
-  const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('total_xp, current_xp, available_points, level, xp_threshold')
-    .eq('id', userId)
-    .single();
-
-  if (userError || !user) {
-    return { success: false, error: "User not found" };
-  }
-
-  const currentLevel = user.level || 1;
-  const currentTotalXp = Number(user.total_xp || 0);
-  const currentRelativeXp = Number(user.current_xp || 0);
-  const currentPoints = user.available_points || 0;
-  const currentThreshold = user.xp_threshold || 1000;
-
-  // Level multiplier (only for points)
-  const finalPointReward = Math.floor(basePoints * (1 + (currentLevel * 0.05)));
-  const finalXpReward = baseXp; // No level-based scaling for experience points
-
-  let newTotalXp = currentTotalXp + finalXpReward;
-  let newCurrentXp = currentRelativeXp + finalXpReward;
-  let newLevel = currentLevel;
-  let newThreshold = currentThreshold;
-
-  while (newCurrentXp >= newThreshold) {
-    newCurrentXp = newCurrentXp - newThreshold;
-    newLevel += 1;
-    newThreshold = newThreshold + 500;
-  }
-
-  const newPoints = currentPoints + finalPointReward;
-  const hasLeveledUp = newLevel > currentLevel;
-
-  const { error: updateError } = await supabase
-    .from('users')
-    .update({ 
-      total_xp: newTotalXp,
-      current_xp: newCurrentXp,
-      available_points: newPoints,
-      level: newLevel,
-      xp_threshold: newThreshold
-    })
-    .eq('id', userId);
-
-  if (updateError) {
-    return { success: false, error: updateError.message };
-  }
-
-  return { success: true, finalXpReward, finalPointReward, newLevel, hasLeveledUp };
-}
-
-export async function completeQuestAction(userId: string, questId: string) {
-  const supabase = await createClient();
-  
-  // 1. Fetch Quest Base Rewards
-  const { data: quest, error: questError } = await supabase
-    .from('quests')
-    .select('id, point_reward')
-    .eq('id', questId)
-    .single();
-
-  if (questError) {
-    console.error('⛔ completeQuestAction:', questError.message);
-    return { success: false, error: questError.message };
-  }
-  if (!quest) {
-    return { success: false, error: "Quest not found" };
-  }
-
-  const baseXp = DEFAULT_QUEST_XP_REWARD;
-  const basePoints = quest.point_reward ?? 0;
-
-  // 2. Check if already completed
-  const { data: existingCompletion } = await supabase
-    .from('user_quests')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('quest_id', questId)
-    .maybeSingle();
-
-  if (existingCompletion) {
-    return { success: false, error: "Quest already completed" };
-  }
-
-  // 3. Insert completion record
-  const { error: insertError } = await supabase
-    .from('user_quests')
-    .insert({
-      user_id: userId,
-      quest_id: questId,
-      status: 'completed'
-    });
-
-  if (insertError) {
-    return { success: false, error: "Failed to record completion" };
-  }
-
-  // 4. Grant RPG Rewards
-  return grantUserRewardsAction(userId, baseXp, basePoints);
+  return applyRewards(supabase, userId, xp, 0)
 }
 
 /** @deprecated Use completeRoomActivityAction — kept for API routes still on journey_steps. */
@@ -750,7 +702,11 @@ export async function completeJourneyStepAction(userId: string, stepId: string) 
 }
 
 export async function claimDailyCheckinAction(userId: string) {
-  return grantUserRewardsAction(userId, 10, 5);
+  const supabase = await createClient()
+  if (!(await isSessionUser(supabase, userId))) {
+    return { success: false as const, error: 'Unauthorized' }
+  }
+  return claimDailyCheckinForUser(userId)
 }
 
 export async function getUserProgressAction(userId: string) {

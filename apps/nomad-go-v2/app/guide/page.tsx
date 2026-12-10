@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button";
 import { MapPin, ChevronRight, Building2, Mail } from "lucide-react";
 
 const statusColors: Record<string, string> = {
-  active: "text-[#A8C69F]",
-  archived: "text-[#A0A0B0]",
+  active: "text-nomad-sky",
+  archived: "text-nomad-muted",
 };
 
 type HireInvite = {
@@ -94,7 +94,7 @@ export default function GuideDashboardPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-24">
-        <Spinner className="w-8 h-8 text-[#A8C69F]" />
+        <Spinner className="w-8 h-8 text-nomad-sky" />
       </div>
     );
   }
@@ -108,20 +108,20 @@ export default function GuideDashboardPage() {
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
-            <Mail className="w-7 h-7 text-[#A8C69F]" />
+            <Mail className="w-7 h-7 text-nomad-sky" />
             Company invitations
           </h1>
-          <p className="text-[#A0A0B0] mt-1 text-sm">
+          <p className="text-nomad-muted mt-1 text-sm">
             {guideName ? `Hello, ${guideName}` : "Field guide"} — accept an invite to link with a
             travel company and receive room assignments.
           </p>
         </div>
 
         {invites.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#322F36] p-10 text-center">
-            <Building2 className="w-10 h-10 text-[#A0A0B0] mx-auto mb-3" />
+          <div className="rounded-xl border border-dashed border-nomad-line p-10 text-center">
+            <Building2 className="w-10 h-10 text-nomad-muted mx-auto mb-3" />
             <p className="text-white font-medium">No pending invitations</p>
-            <p className="text-sm text-[#A0A0B0] mt-2">
+            <p className="text-sm text-nomad-muted mt-2">
               A company moderator must send you a hire invite. Your admin account already has the
               guide role — wait for a company to reach out.
             </p>
@@ -131,7 +131,7 @@ export default function GuideDashboardPage() {
             {invites.map((invite) => (
               <li
                 key={invite.id}
-                className="rounded-xl border border-[#322F36] bg-[#322F36]/50 px-4 py-4"
+                className="rounded-xl border border-nomad-line bg-nomad-surface/50 px-4 py-4"
               >
                 <div className="flex items-start gap-3">
                   {invite.company_logo ? (
@@ -142,16 +142,16 @@ export default function GuideDashboardPage() {
                       className="w-12 h-12 rounded-lg object-cover shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-lg bg-[#1A1D26] flex items-center justify-center shrink-0">
-                      <Building2 className="w-6 h-6 text-[#A8C69F]" />
+                    <div className="w-12 h-12 rounded-lg bg-nomad-bg flex items-center justify-center shrink-0">
+                      <Building2 className="w-6 h-6 text-nomad-sky" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-white font-semibold">{invite.company_name}</p>
                     {invite.company_location && (
-                      <p className="text-xs text-[#A0A0B0] mt-0.5">{invite.company_location}</p>
+                      <p className="text-xs text-nomad-muted mt-0.5">{invite.company_location}</p>
                     )}
-                    <p className="text-xs text-[#A0A0B0] mt-2">
+                    <p className="text-xs text-nomad-muted mt-2">
                       Invited {new Date(invite.created_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ export default function GuideDashboardPage() {
                     size="sm"
                     disabled={respondingId === invite.id}
                     onClick={() => handleAccept(invite.id)}
-                    className="bg-[#A8C69F] text-[#1A1D26] flex-1"
+                    className="bg-nomad-sky text-nomad-bg flex-1"
                   >
                     {respondingId === invite.id ? <Spinner className="w-4 h-4" /> : "Accept"}
                   </Button>
@@ -170,7 +170,7 @@ export default function GuideDashboardPage() {
                     variant="outline"
                     disabled={respondingId === invite.id}
                     onClick={() => handleDecline(invite.id)}
-                    className="border-[#322F36] text-[#A0A0B0] flex-1"
+                    className="border-nomad-line text-nomad-muted flex-1"
                   >
                     Decline
                   </Button>
@@ -187,19 +187,19 @@ export default function GuideDashboardPage() {
     <div className="max-w-2xl mx-auto">
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
-          <MapPin className="w-7 h-7 text-[#A8C69F]" />
+          <MapPin className="w-7 h-7 text-nomad-sky" />
           My assigned rooms
         </h1>
-        <p className="text-[#A0A0B0] mt-1 text-sm">
+        <p className="text-nomad-muted mt-1 text-sm">
           {guideName ? `Hello, ${guideName}` : "Field guide"} — run the live tour timeline for each
           group.
         </p>
       </div>
 
       {rooms.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#322F36] p-10 text-center">
+        <div className="rounded-xl border border-dashed border-nomad-line p-10 text-center">
           <p className="text-white font-medium">No rooms assigned yet</p>
-          <p className="text-sm text-[#A0A0B0] mt-2">
+          <p className="text-sm text-nomad-muted mt-2">
             Ask your company moderator to create a room and assign you as the guide.
           </p>
         </div>
@@ -212,25 +212,25 @@ export default function GuideDashboardPage() {
               <li key={room.id}>
                 <Link
                   href={`/guide/rooms/${room.id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-[#322F36] bg-[#322F36]/50 px-4 py-4 hover:border-[#A8C69F]/50 transition-colors"
+                  className="flex items-center justify-between gap-4 rounded-xl border border-nomad-line bg-nomad-surface/50 px-4 py-4 hover:border-nomad-sky/50 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="font-mono text-[#A8C69F] font-bold">{room.room_code}</p>
+                    <p className="font-mono text-nomad-sky font-bold">{room.room_code}</p>
                     <p className="text-white text-sm mt-1 truncate">{room.trip_title}</p>
                     <p
-                      className={`text-xs mt-1 capitalize ${statusColors[room.status] ?? "text-[#A0A0B0]"}`}
+                      className={`text-xs mt-1 capitalize ${statusColors[room.status] ?? "text-nomad-muted"}`}
                     >
                       {room.status}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right">
-                      <p className="text-xs text-[#A0A0B0]">Progress</p>
+                      <p className="text-xs text-nomad-muted">Progress</p>
                       <p className="text-sm font-semibold text-white">
                         {completed}/{total} · {pct}%
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-[#A0A0B0]" />
+                    <ChevronRight className="w-5 h-5 text-nomad-muted" />
                   </div>
                 </Link>
               </li>

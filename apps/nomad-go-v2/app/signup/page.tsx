@@ -131,27 +131,27 @@ export default function Signup() {
 
   if (emailSent) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#1A1D26] p-4 font-sans">
+      <div className="min-h-screen flex items-center justify-center bg-nomad-bg p-4 font-sans">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
           className="w-full max-w-md text-center"
         >
-          <div className="mx-auto mb-6 w-16 h-16 rounded-2xl bg-[#A8C69F]/15 border border-[#A8C69F]/30 flex items-center justify-center">
-            <MailCheck className="w-8 h-8 text-[#A8C69F]" />
+          <div className="mx-auto mb-6 w-16 h-16 rounded-2xl bg-nomad-sky/15 border border-nomad-sky/30 flex items-center justify-center">
+            <MailCheck className="w-8 h-8 text-nomad-sky" />
           </div>
 
           <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">
             Confirm your email
           </h1>
-          <p className="text-[#A0A0B0] text-sm leading-relaxed">
+          <p className="text-nomad-muted text-sm leading-relaxed">
             We sent a confirmation link to
           </p>
           <p className="text-white font-semibold mt-1 break-all">
             {formData.email}
           </p>
-          <p className="text-[#A0A0B0] text-sm mt-4 leading-relaxed">
+          <p className="text-nomad-muted text-sm mt-4 leading-relaxed">
             Open the email and tap the link to activate your account. You&apos;ll
             land straight on your dashboard.
           </p>
@@ -161,7 +161,7 @@ export default function Signup() {
               onClick={handleResend}
               disabled={resending}
               variant="outline"
-              className="w-full border-[#A8C69F]/40 text-[#A8C69F] hover:bg-[#A8C69F]/10 hover:text-[#A8C69F]"
+              className="w-full border-nomad-sky/40 text-nomad-sky hover:bg-nomad-sky/10 hover:text-nomad-sky"
             >
               {resending ? (
                 <Spinner className="w-4 h-4" />
@@ -174,18 +174,18 @@ export default function Signup() {
             </Button>
             <Button
               onClick={() => router.push("/login")}
-              className="w-full bg-[#A8C69F] hover:bg-[#8eb084] text-[#1A1D26] font-bold"
+              className="w-full bg-nomad-sky hover:bg-nomad-sky text-nomad-bg font-bold"
             >
               Go to login
             </Button>
           </div>
 
-          <p className="text-xs text-[#6b7280] mt-6">
+          <p className="text-xs text-nomad-muted mt-6">
             Wrong address?{" "}
             <button
               type="button"
               onClick={() => setEmailSent(false)}
-              className="text-[#A8C69F] hover:underline"
+              className="text-nomad-sky hover:underline"
             >
               Go back
             </button>
@@ -208,22 +208,22 @@ export default function Signup() {
         />
       ) : null}
 
-    <div className="min-h-screen flex items-center justify-center bg-[#1A1D26] p-4 font-sans">
+    <div className="min-h-screen flex items-center justify-center bg-nomad-bg p-4 font-sans">
       <div className="w-full max-w-md">
         
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Create Your Legend</h1>
-          <p className="text-[#A0A0B0]">Join Nomad-Go and start exploring</p>
+          <p className="text-nomad-muted">Join Nomad-Go and start exploring</p>
           
           {/* Progress Bar */}
           <div className="flex gap-2 justify-center mt-6">
-            <div className={`h-1.5 w-12 rounded-full transition-colors ${step >= 1 ? 'bg-[#A8C69F]' : 'bg-[#322F36]'}`} />
-            <div className={`h-1.5 w-12 rounded-full transition-colors ${step >= 2 ? 'bg-[#A8C69F]' : 'bg-[#322F36]'}`} />
+            <div className={`h-1.5 w-12 rounded-full transition-colors ${step >= 1 ? 'bg-nomad-sky' : 'bg-nomad-surface'}`} />
+            <div className={`h-1.5 w-12 rounded-full transition-colors ${step >= 2 ? 'bg-nomad-sky' : 'bg-nomad-surface'}`} />
           </div>
         </div>
 
-        <div className="bg-[#322F36] border border-[#322F36]/50 shadow-2xl rounded-2xl overflow-hidden relative">
+        <div className="bg-nomad-surface border border-nomad-line/50 shadow-2xl rounded-2xl overflow-hidden relative">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div
@@ -242,7 +242,7 @@ export default function Signup() {
                       placeholder="Your adventure name"
                       value={formData.playerName}
                       onChange={(e) => setFormData({ ...formData, playerName: e.target.value })}
-                      className="bg-[#1A1D26] border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                      className="bg-nomad-bg border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                     />
                   </div>
                 </div>
@@ -257,8 +257,8 @@ export default function Signup() {
                         onClick={() => setFormData({ ...formData, character: character.id, trait: character.trait })}
                         className={`p-4 rounded-xl border-2 transition-all text-left relative flex flex-col items-center text-center ${
                           formData.character === character.id
-                            ? "border-[#A8C69F] bg-[#A8C69F]/10 shadow-[0_0_15px_rgba(168,198,159,0.15)]"
-                            : "border-gray-700 bg-[#1A1D26] hover:border-[#A8C69F]/50 hover:bg-[#1A1D26]/80"
+                            ? "border-nomad-sky bg-nomad-sky/10 shadow-[0_0_15px_rgba(92,200,255,0.15)]"
+                            : "border-gray-700 bg-nomad-bg hover:border-nomad-sky/50 hover:bg-nomad-bg/80"
                         }`}
                       >
                         <div className="text-3xl mb-2">{character.icon}</div>
@@ -266,7 +266,7 @@ export default function Signup() {
                         <p className="text-xs text-gray-400 line-clamp-2">{character.description}</p>
                         
                         {formData.character === character.id && (
-                          <div className="absolute top-2 right-2 text-[#A8C69F] bg-[#A8C69F]/20 rounded-full p-0.5">
+                          <div className="absolute top-2 right-2 text-nomad-sky bg-nomad-sky/20 rounded-full p-0.5">
                             <Check size={14} />
                           </div>
                         )}
@@ -279,11 +279,11 @@ export default function Signup() {
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-[#A8C69F]/10 border border-[#A8C69F]/30 rounded-xl p-3 flex gap-2 items-center"
+                    className="bg-nomad-sky/10 border border-nomad-sky/30 rounded-xl p-3 flex gap-2 items-center"
                   >
                     <span className="text-xl">{selectedCharacter.icon}</span>
                     <div>
-                      <p className="text-[#A8C69F] text-xs font-semibold uppercase tracking-wider">Passive Trait</p>
+                      <p className="text-nomad-sky text-xs font-semibold uppercase tracking-wider">Passive Trait</p>
                       <p className="text-white text-sm">{selectedCharacter.trait}</p>
                     </div>
                   </motion.div>
@@ -291,7 +291,7 @@ export default function Signup() {
 
                 <Button
                   onClick={handleNext}
-                  className="w-full bg-[#A8C69F] hover:bg-[#8eb084] text-[#1A1D26] font-bold rounded-xl py-6"
+                  className="w-full bg-nomad-sky hover:bg-nomad-sky text-nomad-bg font-bold rounded-xl py-6"
                 >
                   Continue <ChevronRight className="ml-2 w-5 h-5" />
                 </Button>
@@ -317,7 +317,7 @@ export default function Signup() {
                         placeholder="25"
                         value={formData.age}
                         onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                        className="bg-[#1A1D26] border-gray-700 text-white pl-9 placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                        className="bg-nomad-bg border-gray-700 text-white pl-9 placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                       />
                     </div>
                   </div>
@@ -328,7 +328,7 @@ export default function Signup() {
                       <select
                         value={formData.origin}
                         onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
-                        className="w-full bg-[#1A1D26] border border-gray-700 rounded-md pl-9 pr-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#A8C69F] appearance-none"
+                        className="w-full bg-nomad-bg border border-gray-700 rounded-md pl-9 pr-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-nomad-sky appearance-none"
                       >
                         <option value="" disabled>Select</option>
                         {countries.map(c => <option key={c} value={c}>{c}</option>)}
@@ -346,7 +346,7 @@ export default function Signup() {
                       placeholder="nomad@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="bg-[#1A1D26] border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                      className="bg-nomad-bg border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                     />
                   </div>
                 </div>
@@ -360,7 +360,7 @@ export default function Signup() {
                       placeholder="••••••••"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="bg-[#1A1D26] border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-[#A8C69F]"
+                      className="bg-nomad-bg border-gray-700 text-white pl-10 placeholder:text-gray-500 focus-visible:ring-nomad-sky"
                     />
                   </div>
                 </div>
@@ -370,14 +370,14 @@ export default function Signup() {
                     type="button"
                     variant="outline"
                     onClick={handleBack}
-                    className="flex-1 border-gray-700 text-gray-300 hover:bg-[#1A1D26] hover:text-white"
+                    className="flex-1 border-gray-700 text-gray-300 hover:bg-nomad-bg hover:text-white"
                   >
                     <ChevronLeft className="mr-2 w-4 h-4" /> Back
                   </Button>
                   <Button
                     onClick={handleSignup}
                     disabled={bootPhase !== "idle"}
-                    className="flex-1 bg-[#A8C69F] hover:bg-[#8eb084] text-[#1A1D26] font-bold"
+                    className="flex-1 bg-nomad-sky hover:bg-nomad-sky text-nomad-bg font-bold"
                   >
                     {bootPhase !== "idle" ? (
                       <Spinner className="w-4 h-4" />
@@ -394,7 +394,7 @@ export default function Signup() {
         <div className="text-center mt-6">
           <p className="text-sm text-gray-400">
             Already have an account?{" "}
-            <Link href="/login" className="text-[#A8C69F] font-semibold hover:underline">
+            <Link href="/login" className="text-nomad-sky font-semibold hover:underline">
               Log in here
             </Link>
           </p>

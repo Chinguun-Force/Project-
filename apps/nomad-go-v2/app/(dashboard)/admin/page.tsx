@@ -45,10 +45,10 @@ import {
 
 const roleColors: Record<string, string> = {
   admin: "bg-red-500/20 text-red-400 border-red-500/30",
-  moderator: "bg-[#F2994A]/20 text-[#F2994A] border-[#F2994A]/30",
-  guide: "bg-[#A8C69F]/20 text-[#A8C69F] border-[#A8C69F]/30",
-  tourist: "bg-[#322F36] text-[#A0A0B0] border-[#322F36]",
-  user: "bg-[#322F36] text-[#A0A0B0] border-[#322F36]",
+  moderator: "bg-nomad-ember/20 text-nomad-ember border-nomad-ember/30",
+  guide: "bg-nomad-sky/20 text-nomad-sky border-nomad-sky/30",
+  tourist: "bg-nomad-surface text-nomad-muted border-nomad-line",
+  user: "bg-nomad-surface text-nomad-muted border-nomad-line",
 };
 
 const roleIcons: Record<string, typeof Crown> = {
@@ -267,28 +267,28 @@ export default function Admin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1A1D26]">
+    <div className="min-h-screen bg-nomad-bg">
       <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
-            <Shield className="w-6 h-6 text-[#F4C64D]" />
+            <Shield className="w-6 h-6 text-nomad-lime" />
             Admin Dashboard
           </h1>
-          <p className="text-sm text-[#A0A0B0]">
+          <p className="text-sm text-nomad-muted">
             Manage users, missions, quests, and companies. Live departures are created in Moderator → Rooms.
           </p>
         </div>
 
         {/* Tabs Navigation */}
-        <div className="flex space-x-2 overflow-x-auto mb-6 bg-[#322F36]/50 p-1 rounded-xl">
+        <div className="flex space-x-2 overflow-x-auto mb-6 bg-nomad-surface/50 p-1 rounded-xl">
           <Button
             variant="ghost"
             onClick={() => setActiveTab("companies")}
             className={`flex-1 rounded-lg text-sm font-semibold whitespace-nowrap ${
               activeTab === "companies"
-                ? "bg-[#1A1D26] text-[#F4C64D] shadow-sm"
-                : "text-[#A0A0B0] hover:text-white"
+                ? "bg-nomad-bg text-nomad-lime shadow-sm"
+                : "text-nomad-muted hover:text-white"
             }`}
           >
             <Building2 className="w-4 h-4 mr-2" /> Companies
@@ -297,7 +297,7 @@ export default function Admin() {
             variant="ghost"
             onClick={() => setActiveTab("users")}
             className={`flex-1 rounded-lg text-sm font-semibold ${
-              activeTab === "users" ? "bg-[#1A1D26] text-[#F4C64D] shadow-sm" : "text-[#A0A0B0] hover:text-white"
+              activeTab === "users" ? "bg-nomad-bg text-nomad-lime shadow-sm" : "text-nomad-muted hover:text-white"
             }`}
           >
             <Users className="w-4 h-4 mr-2" /> Users
@@ -306,7 +306,7 @@ export default function Admin() {
             variant="ghost"
             onClick={() => setActiveTab("missions")}
             className={`flex-1 rounded-lg text-sm font-semibold ${
-              activeTab === "missions" ? "bg-[#1A1D26] text-[#F4C64D] shadow-sm" : "text-[#A0A0B0] hover:text-white"
+              activeTab === "missions" ? "bg-nomad-bg text-nomad-lime shadow-sm" : "text-nomad-muted hover:text-white"
             }`}
           >
             <MapPin className="w-4 h-4 mr-2" /> Missions
@@ -315,7 +315,7 @@ export default function Admin() {
             variant="ghost"
             onClick={() => setActiveTab("quests")}
             className={`flex-1 rounded-lg text-sm font-semibold ${
-              activeTab === "quests" ? "bg-[#1A1D26] text-[#F4C64D] shadow-sm" : "text-[#A0A0B0] hover:text-white"
+              activeTab === "quests" ? "bg-nomad-bg text-nomad-lime shadow-sm" : "text-nomad-muted hover:text-white"
             }`}
           >
             <Target className="w-4 h-4 mr-2" /> Quests
@@ -324,7 +324,7 @@ export default function Admin() {
             variant="ghost"
             onClick={() => setActiveTab("departures")}
             className={`flex-1 rounded-lg text-sm font-semibold ${
-              activeTab === "departures" ? "bg-[#1A1D26] text-[#F4C64D] shadow-sm" : "text-[#A0A0B0] hover:text-white"
+              activeTab === "departures" ? "bg-nomad-bg text-nomad-lime shadow-sm" : "text-nomad-muted hover:text-white"
             }`}
           >
             <Route className="w-4 h-4 mr-2" /> Departures
@@ -334,17 +334,17 @@ export default function Admin() {
         {/* Tab Content */}
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F4C64D]"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-nomad-lime"></div>
           </div>
         ) : (
-          <div className="bg-[#322F36]/80 rounded-xl border border-[#322F36] overflow-hidden p-6">
+          <div className="bg-nomad-surface/80 rounded-xl border border-nomad-line overflow-hidden p-6">
 
             {/* COMPANIES TAB */}
             {activeTab === "companies" && (
               <div className="space-y-8">
                 <div className="max-w-2xl">
                   <h2 className="text-xl font-bold text-white mb-2">Travel companies (tenants)</h2>
-                  <p className="text-sm text-[#A0A0B0] mb-4">
+                  <p className="text-sm text-nomad-muted mb-4">
                     Create a company, assign a moderator (e.g. Central Mongolia → their moderator
                     owns trips, rooms, and company profile on the marketplace).
                   </p>
@@ -353,12 +353,12 @@ export default function Admin() {
                       value={newCompanyName}
                       onChange={(e) => setNewCompanyName(e.target.value)}
                       placeholder="Company name"
-                      className="bg-[#1A1D26] border-[#322F36] text-white"
+                      className="bg-nomad-bg border-nomad-line text-white"
                     />
                     <Button
                       onClick={handleCreateCompany}
                       disabled={isSubmitting}
-                      className="bg-[#F4C64D] text-[#1A1D26] font-bold shrink-0"
+                      className="bg-nomad-lime text-nomad-bg font-bold shrink-0"
                     >
                       <Plus className="w-4 h-4 mr-1" /> Create
                     </Button>
@@ -366,20 +366,20 @@ export default function Admin() {
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-semibold text-[#A0A0B0] mb-3">
+                  <h3 className="text-sm font-semibold text-nomad-muted mb-3">
                     All companies ({tenants.length})
                   </h3>
                   {tenants.length === 0 ? (
-                    <p className="text-sm text-[#A0A0B0]">No companies yet.</p>
+                    <p className="text-sm text-nomad-muted">No companies yet.</p>
                   ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {tenants.map((t) => (
                         <div
                           key={t.id}
-                          className="rounded-xl border border-[#322F36] bg-[#1A1D26] p-4"
+                          className="rounded-xl border border-nomad-line bg-nomad-bg p-4"
                         >
                           <div className="flex items-start gap-3">
-                            <div className="w-12 h-12 rounded-lg bg-[#322F36] border border-[#322F36] overflow-hidden flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-lg bg-nomad-surface border border-nomad-line overflow-hidden flex items-center justify-center shrink-0">
                               {t.logo_url ? (
                                 <img
                                   src={t.logo_url}
@@ -387,35 +387,35 @@ export default function Admin() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <Building2 className="w-5 h-5 text-[#A0A0B0]" />
+                                <Building2 className="w-5 h-5 text-nomad-muted" />
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
                               <h4 className="font-bold text-white">{t.name}</h4>
                               {t.location && (
-                                <p className="text-xs text-[#A0A0B0] mt-0.5">{t.location}</p>
+                                <p className="text-xs text-nomad-muted mt-0.5">{t.location}</p>
                               )}
                               {t.description && (
-                                <p className="text-sm text-[#A0A0B0] mt-2 line-clamp-2">
+                                <p className="text-sm text-nomad-muted mt-2 line-clamp-2">
                                   {t.description}
                                 </p>
                               )}
                             </div>
                           </div>
 
-                          <div className="mt-4 pt-3 border-t border-[#322F36] space-y-2 text-sm">
+                          <div className="mt-4 pt-3 border-t border-nomad-line space-y-2 text-sm">
                             <div>
-                              <span className="text-[#A0A0B0] text-xs uppercase tracking-wide">
+                              <span className="text-nomad-muted text-xs uppercase tracking-wide">
                                 Moderator
                               </span>
                               {t.moderators.length === 0 ? (
-                                <p className="text-[#F2994A] mt-1">Not assigned yet</p>
+                                <p className="text-nomad-ember mt-1">Not assigned yet</p>
                               ) : (
                                 <ul className="mt-1 space-y-1">
                                   {t.moderators.map((m) => (
                                     <li key={m.id} className="text-white">
                                       {m.full_name ?? "Unnamed"}{" "}
-                                      <span className="text-[#A0A0B0] text-xs">
+                                      <span className="text-nomad-muted text-xs">
                                         {m.email ? `· ${m.email}` : ""}
                                       </span>
                                     </li>
@@ -423,7 +423,7 @@ export default function Admin() {
                                 </ul>
                               )}
                             </div>
-                            <div className="flex gap-4 text-xs text-[#A0A0B0]">
+                            <div className="flex gap-4 text-xs text-nomad-muted">
                               <span>{t.published_trip_count} published tours</span>
                               <span>{t.guide_count} guides</span>
                             </div>
@@ -434,7 +434,7 @@ export default function Admin() {
                   )}
                 </div>
 
-                <div className="border-t border-[#1A1D26] pt-6 max-w-2xl">
+                <div className="border-t border-nomad-bg pt-6 max-w-2xl">
                   <h3 className="text-lg font-bold text-white mb-2">Assign company moderator</h3>
                   <div className="space-y-3">
                     <select
@@ -442,7 +442,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setAssignModerator({ ...assignModerator, profileId: e.target.value })
                       }
-                      className="w-full h-10 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3"
+                      className="w-full h-10 bg-nomad-bg text-white rounded-md border border-nomad-line px-3"
                     >
                       <option value="">Select user…</option>
                       {users.map((u) => (
@@ -456,7 +456,7 @@ export default function Admin() {
                       onChange={(e) =>
                         setAssignModerator({ ...assignModerator, tenantId: e.target.value })
                       }
-                      className="w-full h-10 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3"
+                      className="w-full h-10 bg-nomad-bg text-white rounded-md border border-nomad-line px-3"
                     >
                       <option value="">Select company…</option>
                       {tenants.map((t) => (
@@ -468,7 +468,7 @@ export default function Admin() {
                     <Button
                       onClick={handleAssignModerator}
                       disabled={isSubmitting}
-                      className="w-full bg-[#F2994A] text-[#1A1D26] font-bold"
+                      className="w-full bg-nomad-ember text-nomad-bg font-bold"
                     >
                       Assign as moderator
                     </Button>
@@ -482,13 +482,13 @@ export default function Admin() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-[#1A1D26]">
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">User</th>
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">Email</th>
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">Company</th>
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">Current Role</th>
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">Change Role</th>
-                      <th className="text-left p-3 text-xs text-[#A0A0B0] font-medium">Actions</th>
+                    <tr className="border-b border-nomad-bg">
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">User</th>
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">Email</th>
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">Company</th>
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">Current Role</th>
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">Change Role</th>
+                      <th className="text-left p-3 text-xs text-nomad-muted font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -499,16 +499,16 @@ export default function Admin() {
                       const showTenantPicker = effectiveRole === "moderator";
                       const guideRoleNote = effectiveRole === "guide";
                       return (
-                        <tr key={u.id} className="border-b border-[#1A1D26]/50 hover:bg-[#1A1D26]/30">
+                        <tr key={u.id} className="border-b border-nomad-bg/50 hover:bg-nomad-bg/30">
                           <td className="p-3">
                             <div className="flex items-center gap-2">
                               <img src={u.avatar_url ?? "/rank-nomad.png"} alt="" className="w-8 h-8 rounded-full object-cover" />
                               <span className="text-sm text-white">{u.full_name ?? "Unnamed"}</span>
                             </div>
                           </td>
-                          <td className="p-3"><span className="text-sm text-[#A0A0B0]">{u.email}</span></td>
+                          <td className="p-3"><span className="text-sm text-nomad-muted">{u.email}</span></td>
                           <td className="p-3">
-                            <span className="text-sm text-[#A0A0B0]">{u.tenant_name ?? "—"}</span>
+                            <span className="text-sm text-nomad-muted">{u.tenant_name ?? "—"}</span>
                           </td>
                           <td className="p-3">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${roleColors[u.role] ?? roleColors.user}`}>
@@ -522,7 +522,7 @@ export default function Admin() {
                                 onChange={(e) =>
                                   setSelectedRoles({ ...selectedRoles, [u.id]: e.target.value })
                                 }
-                                className="bg-[#1A1D26] text-white text-sm rounded-lg px-2 py-1 border border-[#322F36] focus:border-[#F4C64D] outline-none"
+                                className="bg-nomad-bg text-white text-sm rounded-lg px-2 py-1 border border-nomad-line focus:border-nomad-lime outline-none"
                               >
                                 <option value="tourist">Tourist</option>
                                 <option value="guide">Guide</option>
@@ -538,7 +538,7 @@ export default function Admin() {
                                       [u.id]: e.target.value,
                                     })
                                   }
-                                  className="bg-[#1A1D26] text-white text-xs rounded-lg px-2 py-1 border border-[#322F36] outline-none"
+                                  className="bg-nomad-bg text-white text-xs rounded-lg px-2 py-1 border border-nomad-line outline-none"
                                 >
                                   <option value="">Company…</option>
                                   {tenants.map((t) => (
@@ -549,7 +549,7 @@ export default function Admin() {
                                 </select>
                               )}
                               {guideRoleNote && (
-                                <span className="text-[10px] text-[#A0A0B0]">
+                                <span className="text-[10px] text-nomad-muted">
                                   Unassigned guide — company links via moderator hire + guide confirm
                                 </span>
                               )}
@@ -560,7 +560,7 @@ export default function Admin() {
                               size="sm"
                               onClick={() => handleRoleUpdate(u.id, u.role)}
                               disabled={(selectedRoles[u.id] ?? u.role) === u.role}
-                              className="bg-[#F4C64D] hover:bg-[#F4C64D]/90 text-[#1A1D26] h-7 text-xs"
+                              className="bg-nomad-lime hover:bg-nomad-lime/90 text-nomad-bg h-7 text-xs"
                             >
                               Update
                             </Button>
@@ -579,12 +579,12 @@ export default function Admin() {
                 <h2 className="text-xl font-bold text-white mb-4">Create New Mission (Physical Checkpoint)</h2>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm text-[#A0A0B0]">Mission Title</label>
-                    <Input value={missionForm.title} onChange={e => setMissionForm({...missionForm, title: e.target.value})} className="bg-[#1A1D26] border-[#322F36] text-white mt-1" />
+                    <label className="text-sm text-nomad-muted">Mission Title</label>
+                    <Input value={missionForm.title} onChange={e => setMissionForm({...missionForm, title: e.target.value})} className="bg-nomad-bg border-nomad-line text-white mt-1" />
                   </div>
                   <div>
-                    <label className="text-sm text-[#A0A0B0]">Description</label>
-                    <textarea value={missionForm.description} onChange={e => setMissionForm({...missionForm, description: e.target.value})} className="w-full rounded-md bg-[#1A1D26] border border-[#322F36] text-white p-2 mt-1 min-h-[100px]" />
+                    <label className="text-sm text-nomad-muted">Description</label>
+                    <textarea value={missionForm.description} onChange={e => setMissionForm({...missionForm, description: e.target.value})} className="w-full rounded-md bg-nomad-bg border border-nomad-line text-white p-2 mt-1 min-h-[100px]" />
                   </div>
                   <ImageUploadField
                     label="Mission Image"
@@ -594,24 +594,24 @@ export default function Admin() {
                   />
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">XP Reward</label>
-                      <Input type="number" value={missionForm.xpReward} onChange={e => setMissionForm({...missionForm, xpReward: parseInt(e.target.value) || 0})} className="bg-[#1A1D26] border-[#322F36] text-white mt-1" />
+                      <label className="text-sm text-nomad-muted">XP Reward</label>
+                      <Input type="number" value={missionForm.xpReward} onChange={e => setMissionForm({...missionForm, xpReward: parseInt(e.target.value) || 0})} className="bg-nomad-bg border-nomad-line text-white mt-1" />
                     </div>
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Latitude</label>
-                      <Input type="number" step="0.000001" value={missionForm.latitude} onChange={e => setMissionForm({...missionForm, latitude: parseFloat(e.target.value) || 0})} className="bg-[#1A1D26] border-[#322F36] text-white mt-1" />
+                      <label className="text-sm text-nomad-muted">Latitude</label>
+                      <Input type="number" step="0.000001" value={missionForm.latitude} onChange={e => setMissionForm({...missionForm, latitude: parseFloat(e.target.value) || 0})} className="bg-nomad-bg border-nomad-line text-white mt-1" />
                     </div>
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Longitude</label>
-                      <Input type="number" step="0.000001" value={missionForm.longitude} onChange={e => setMissionForm({...missionForm, longitude: parseFloat(e.target.value) || 0})} className="bg-[#1A1D26] border-[#322F36] text-white mt-1" />
+                      <label className="text-sm text-nomad-muted">Longitude</label>
+                      <Input type="number" step="0.000001" value={missionForm.longitude} onChange={e => setMissionForm({...missionForm, longitude: parseFloat(e.target.value) || 0})} className="bg-nomad-bg border-nomad-line text-white mt-1" />
                     </div>
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Radius (meters)</label>
-                      <Input type="number" value={missionForm.radiusMeters} onChange={e => setMissionForm({...missionForm, radiusMeters: parseInt(e.target.value) || 0})} className="bg-[#1A1D26] border-[#322F36] text-white mt-1" />
+                      <label className="text-sm text-nomad-muted">Radius (meters)</label>
+                      <Input type="number" value={missionForm.radiusMeters} onChange={e => setMissionForm({...missionForm, radiusMeters: parseInt(e.target.value) || 0})} className="bg-nomad-bg border-nomad-line text-white mt-1" />
                     </div>
                   </div>
-                  <Button onClick={handleCreateMission} disabled={isSubmitting} className="w-full bg-[#A8C69F] text-[#1A1D26] font-bold mt-4">
-                    {isSubmitting ? <span className="inline-flex items-center gap-2"><span className="w-4 h-4 border-2 border-[#1A1D26]/30 border-t-[#1A1D26] rounded-full animate-spin" /> Creating...</span> : <><Plus className="w-4 h-4 mr-2" /> Create Mission</>}
+                  <Button onClick={handleCreateMission} disabled={isSubmitting} className="w-full bg-nomad-sky text-nomad-bg font-bold mt-4">
+                    {isSubmitting ? <span className="inline-flex items-center gap-2"><span className="w-4 h-4 border-2 border-nomad-bg/30 border-t-nomad-bg rounded-full animate-spin" /> Creating...</span> : <><Plus className="w-4 h-4 mr-2" /> Create Mission</>}
                   </Button>
                 </div>
               </div>
@@ -621,26 +621,26 @@ export default function Admin() {
             {activeTab === "quests" && (
               <div className="max-w-xl mx-auto">
                 <h2 className="text-xl font-bold text-white mb-1">Create New Quest</h2>
-                <p className="text-sm text-[#6b7280] mb-4">
+                <p className="text-sm text-nomad-muted mb-4">
                   Config maps directly to offline execution engine (`quest_data` JSON).
                 </p>
-                <div className="space-y-4 rounded-2xl border border-[#322F36] bg-[#252830]/40 p-5">
+                <div className="space-y-4 rounded-2xl border border-nomad-line bg-nomad-surface/40 p-5">
                   <div>
-                    <label className="text-sm text-[#A0A0B0]">Quest Title</label>
+                    <label className="text-sm text-nomad-muted">Quest Title</label>
                     <Input
                       value={questForm.title}
                       onChange={(e) => setQuestForm({ ...questForm, title: e.target.value })}
-                      className="bg-[#1A1D26] border-[#322F36] text-white mt-1 focus-visible:ring-emerald-500/40"
+                      className="bg-nomad-bg border-nomad-line text-white mt-1 focus-visible:ring-nomad-lime/40"
                     />
                   </div>
                   <div>
-                    <label className="text-sm text-[#A0A0B0]">Description</label>
+                    <label className="text-sm text-nomad-muted">Description</label>
                     <textarea
                       value={questForm.description}
                       onChange={(e) =>
                         setQuestForm({ ...questForm, description: e.target.value })
                       }
-                      className="w-full rounded-md bg-[#1A1D26] border border-[#322F36] text-white p-2 mt-1 min-h-[80px] focus:outline-none focus:border-emerald-500/50"
+                      className="w-full rounded-md bg-nomad-bg border border-nomad-line text-white p-2 mt-1 min-h-[80px] focus:outline-none focus:border-nomad-lime/50"
                     />
                   </div>
                   <ImageUploadField
@@ -651,13 +651,13 @@ export default function Admin() {
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Execution Type</label>
+                      <label className="text-sm text-nomad-muted">Execution Type</label>
                       <select
                         value={questForm.executionType}
                         onChange={(e) =>
                           handleExecutionTypeChange(e.target.value as AdminQuestExecutionType)
                         }
-                        className="w-full h-10 mt-1 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3 focus:outline-none focus:border-emerald-500/50"
+                        className="w-full h-10 mt-1 bg-nomad-bg text-white rounded-md border border-nomad-line px-3 focus:outline-none focus:border-nomad-lime/50"
                       >
                         <option value="PHOTO">PHOTO</option>
                         <option value="AUDIO">AUDIO</option>
@@ -668,7 +668,7 @@ export default function Admin() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Points</label>
+                      <label className="text-sm text-nomad-muted">Points</label>
                       <Input
                         type="number"
                         min={0}
@@ -679,17 +679,17 @@ export default function Admin() {
                             pointReward: parseInt(e.target.value, 10) || 0,
                           })
                         }
-                        className="bg-[#1A1D26] border-[#322F36] text-white mt-1 focus-visible:ring-emerald-500/40"
+                        className="bg-nomad-bg border-nomad-line text-white mt-1 focus-visible:ring-nomad-lime/40"
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-[#A0A0B0]">Difficulty</label>
+                      <label className="text-sm text-nomad-muted">Difficulty</label>
                       <select
                         value={questForm.difficulty}
                         onChange={(e) =>
                           setQuestForm({ ...questForm, difficulty: e.target.value })
                         }
-                        className="w-full h-10 mt-1 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3 focus:outline-none focus:border-emerald-500/50"
+                        className="w-full h-10 mt-1 bg-nomad-bg text-white rounded-md border border-nomad-line px-3 focus:outline-none focus:border-nomad-lime/50"
                       >
                         <option value="easy">Easy</option>
                         <option value="medium">Medium</option>
@@ -706,7 +706,7 @@ export default function Admin() {
                         onChange={(e) =>
                           setQuestForm({ ...questForm, isCasual: e.target.checked })
                         }
-                        className="w-4 h-4 accent-emerald-500"
+                        className="w-4 h-4 accent-nomad-lime"
                       />
                       Casual quest (global)
                     </label>
@@ -717,7 +717,7 @@ export default function Admin() {
                           onChange={(e) =>
                             setQuestForm({ ...questForm, missionId: e.target.value })
                           }
-                          className="w-full h-10 bg-[#1A1D26] text-white rounded-md border border-[#322F36] px-3 focus:outline-none focus:border-emerald-500/50"
+                          className="w-full h-10 bg-nomad-bg text-white rounded-md border border-nomad-line px-3 focus:outline-none focus:border-nomad-lime/50"
                         >
                           <option value="">Select linked mission…</option>
                           {missions.map((m) => (
@@ -741,11 +741,11 @@ export default function Admin() {
                   <Button
                     onClick={handleCreateQuest}
                     disabled={isSubmitting}
-                    className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#0f1419] font-bold mt-2"
+                    className="w-full bg-nomad-lime hover:bg-nomad-lime text-nomad-bg font-bold mt-2"
                   >
                     {isSubmitting ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="w-4 h-4 border-2 border-[#0f1419]/30 border-t-[#0f1419] rounded-full animate-spin" />
+                        <span className="w-4 h-4 border-2 border-nomad-bg/30 border-t-nomad-bg rounded-full animate-spin" />
                         Creating…
                       </span>
                     ) : (
@@ -764,29 +764,29 @@ export default function Admin() {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold text-white">Live departures (rooms)</h2>
-                    <p className="text-sm text-[#A0A0B0] mt-1">
+                    <p className="text-sm text-nomad-muted mt-1">
                       Moderators create rooms from trip templates and share{" "}
-                      <span className="font-mono text-[#F4C64D]">room_code</span> with tourists.
+                      <span className="font-mono text-nomad-lime">room_code</span> with tourists.
                       Legacy <span className="line-through">sessions</span> / invite codes are retired.
                     </p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
-                    className="border-[#F4C64D]/40 text-[#F4C64D]"
+                    className="border-nomad-lime/40 text-nomad-lime"
                     onClick={() => router.push("/moderator/rooms")}
                   >
                     Open Moderator Rooms →
                   </Button>
                 </div>
                 {departures.length === 0 ? (
-                  <p className="text-[#A0A0B0] text-sm py-8 text-center">
+                  <p className="text-nomad-muted text-sm py-8 text-center">
                     No rooms yet. Assign a company moderator and create rooms from a trip template.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto rounded-lg border border-[#322F36]">
+                  <div className="overflow-x-auto rounded-lg border border-nomad-line">
                     <table className="w-full text-sm text-left">
-                      <thead className="bg-[#1A1D26] text-[#A0A0B0] uppercase text-xs">
+                      <thead className="bg-nomad-bg text-nomad-muted uppercase text-xs">
                         <tr>
                           <th className="px-4 py-3">Code</th>
                           <th className="px-4 py-3">Trip</th>
@@ -797,8 +797,8 @@ export default function Admin() {
                       </thead>
                       <tbody>
                         {departures.map((d) => (
-                          <tr key={d.id} className="border-t border-[#322F36] text-white">
-                            <td className="px-4 py-3 font-mono text-[#F4C64D]">{d.room_code}</td>
+                          <tr key={d.id} className="border-t border-nomad-line text-white">
+                            <td className="px-4 py-3 font-mono text-nomad-lime">{d.room_code}</td>
                             <td className="px-4 py-3">{d.trip_title}</td>
                             <td className="px-4 py-3">{d.company_name}</td>
                             <td className="px-4 py-3">{d.guide_name}</td>

@@ -40,24 +40,24 @@ export default function XPProgressBar({
     <div className="w-full">
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[#A8C69F] uppercase tracking-wider">
+          <span className="text-xs font-semibold text-nomad-sky uppercase tracking-wider">
             XP
           </span>
-          <span className="text-xs text-[#A0A0B0] font-mono-data">
+          <span className="text-xs text-nomad-muted font-mono-data">
             Lv.{level}
           </span>
         </div>
-        <span className="text-xs text-[#A0A0B0] font-mono-data">
+        <span className="text-xs text-nomad-muted font-mono-data">
           {percentage}%
         </span>
       </div>
-      <div className="relative w-full h-3 bg-[#322F36] rounded-full overflow-hidden">
+      <div className="relative w-full h-3 bg-nomad-surface rounded-full overflow-hidden">
         {/* Background pattern */}
         <div
           className="absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(168,198,159,0.1) 8px, rgba(168,198,159,0.1) 9px)",
+              "repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(92,200,255,0.1) 8px, rgba(92,200,255,0.1) 9px)",
           }}
         />
         {/* Fill bar */}
@@ -67,9 +67,9 @@ export default function XPProgressBar({
           } ${isAnimating ? "animate-pulse" : ""}`}
           style={{
             width: `${displayWidth}%`,
-            background: "linear-gradient(90deg, #A8C69F 0%, #F4C64D 100%)",
+            background: "linear-gradient(90deg, #5CC8FF 0%, #B6F36A 100%)",
             boxShadow:
-              "0 0 10px rgba(168, 198, 159, 0.5), 0 0 20px rgba(244, 198, 77, 0.3)",
+              "0 0 10px rgba(92,200,255, 0.5), 0 0 20px rgba(182,243,106, 0.3)",
           }}
         >
           {/* Shimmer effect */}

@@ -284,12 +284,12 @@ export default function QuestExecutionCard({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={phase === "running"}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#0f1419] font-semibold"
+              className="w-full bg-nomad-lime hover:bg-nomad-lime text-nomad-bg font-semibold"
             >
               <Upload className="w-4 h-4 mr-2" />
               Capture / Upload Photo
             </Button>
-            <p className="text-xs text-[#6b7280] text-center">
+            <p className="text-xs text-nomad-muted text-center">
               GPS from photo EXIF is validated against the quest radius.
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function QuestExecutionCard({
               className={`w-full font-semibold ${
                 recording
                   ? "bg-red-500/90 hover:bg-red-500 text-white"
-                  : "bg-emerald-500 hover:bg-emerald-400 text-[#0f1419]"
+                  : "bg-nomad-lime hover:bg-nomad-lime text-nomad-bg"
               }`}
             >
               {recording ? (
@@ -320,7 +320,7 @@ export default function QuestExecutionCard({
                 </>
               )}
             </Button>
-            <p className="text-xs text-[#6b7280] text-center">{config.audio.prompt}</p>
+            <p className="text-xs text-nomad-muted text-center">{config.audio.prompt}</p>
           </div>
         );
 
@@ -329,7 +329,7 @@ export default function QuestExecutionCard({
           <div className="space-y-3">
             <video
               ref={videoRef}
-              className="w-full rounded-lg border border-emerald-500/20 bg-black/40 aspect-video object-cover"
+              className="w-full rounded-lg border border-nomad-lime/20 bg-black/40 aspect-video object-cover"
               playsInline
               muted
             />
@@ -337,7 +337,7 @@ export default function QuestExecutionCard({
               type="button"
               variant="outline"
               onClick={startQrCamera}
-              className="w-full border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+              className="w-full border-nomad-lime/30 text-nomad-lime hover:bg-nomad-lime/10"
             >
               <QrCode className="w-4 h-4 mr-2" />
               Scan with Camera
@@ -347,13 +347,13 @@ export default function QuestExecutionCard({
               value={qrInput}
               onChange={(e) => setQrInput(e.target.value)}
               placeholder="Or paste verification code"
-              className="w-full rounded-lg bg-[#1A1D26] border border-[#3d4450] px-3 py-2 text-sm text-white placeholder:text-[#6b7280] focus:outline-none focus:border-emerald-500/50"
+              className="w-full rounded-lg bg-nomad-bg border border-nomad-line px-3 py-2 text-sm text-white placeholder:text-nomad-muted focus:outline-none focus:border-nomad-lime/50"
             />
             <Button
               type="button"
               onClick={handleQrSubmit}
               disabled={!qrInput.trim() || phase === "running"}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#0f1419] font-semibold"
+              className="w-full bg-nomad-lime hover:bg-nomad-lime text-nomad-bg font-semibold"
             >
               Verify QR
             </Button>
@@ -365,7 +365,7 @@ export default function QuestExecutionCard({
         const canSubmit = isChoice ? Boolean(selectedOption) : quizText.trim().length > 0;
         return (
           <div className="space-y-3">
-            <p className="text-sm text-[#A0A0B0]">{config.quiz.question}</p>
+            <p className="text-sm text-nomad-muted">{config.quiz.question}</p>
             {isChoice ? (
               <div className="space-y-2">
                 {(config.quiz.options ?? []).map((opt) => (
@@ -375,8 +375,8 @@ export default function QuestExecutionCard({
                     onClick={() => setSelectedOption(opt.id)}
                     className={`w-full text-left rounded-lg px-3 py-2.5 text-sm border transition-colors ${
                       selectedOption === opt.id
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                        : "border-[#3d4450] bg-[#1A1D26] text-white hover:border-emerald-500/40"
+                        ? "border-nomad-lime bg-nomad-lime/10 text-nomad-lime"
+                        : "border-nomad-line bg-nomad-bg text-white hover:border-nomad-lime/40"
                     }`}
                   >
                     {opt.label}
@@ -389,14 +389,14 @@ export default function QuestExecutionCard({
                 onChange={(e) => setQuizText(e.target.value)}
                 placeholder="Type your answer…"
                 rows={3}
-                className="w-full rounded-lg bg-[#1A1D26] border border-[#3d4450] px-3 py-2 text-sm text-white placeholder:text-[#6b7280] focus:outline-none focus:border-emerald-500/50 resize-none"
+                className="w-full rounded-lg bg-nomad-bg border border-nomad-line px-3 py-2 text-sm text-white placeholder:text-nomad-muted focus:outline-none focus:border-nomad-lime/50 resize-none"
               />
             )}
             <Button
               type="button"
               onClick={handleQuizSubmit}
               disabled={!canSubmit || phase === "running"}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#0f1419] font-semibold"
+              className="w-full bg-nomad-lime hover:bg-nomad-lime text-nomad-bg font-semibold"
             >
               Submit Answer
             </Button>
@@ -407,13 +407,13 @@ export default function QuestExecutionCard({
       case "TIME_BOUND":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-[#A0A0B0] text-center">
+            <p className="text-sm text-nomad-muted text-center">
               Complete between{" "}
-              <span className="text-emerald-400 font-mono">
+              <span className="text-nomad-lime font-mono">
                 {config.timeBound.windowStart}
               </span>{" "}
               –{" "}
-              <span className="text-emerald-400 font-mono">
+              <span className="text-nomad-lime font-mono">
                 {config.timeBound.windowEnd}
               </span>
             </p>
@@ -421,7 +421,7 @@ export default function QuestExecutionCard({
               type="button"
               onClick={handleTimeBound}
               disabled={phase === "running"}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#0f1419] font-semibold"
+              className="w-full bg-nomad-lime hover:bg-nomad-lime text-nomad-bg font-semibold"
             >
               <Clock className="w-4 h-4 mr-2" />
               Check In Now
@@ -436,18 +436,18 @@ export default function QuestExecutionCard({
 
   return (
     <div
-      className={`relative rounded-2xl border border-[#2d323c] bg-[#252830] overflow-hidden ${className}`}
+      className={`relative rounded-2xl border border-[#2d323c] bg-nomad-surface overflow-hidden ${className}`}
     >
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-nomad-lime/5 via-transparent to-transparent" />
 
       <div className="relative p-5 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/25">
-            <Icon className="w-5 h-5 text-emerald-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-nomad-lime/10 border border-nomad-lime/25">
+            <Icon className="w-5 h-5 text-nomad-lime" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-white leading-tight">{title}</h3>
-            <p className="text-[10px] uppercase tracking-wider text-emerald-500/80 font-medium">
+            <p className="text-[10px] uppercase tracking-wider text-nomad-lime/80 font-medium">
               {config.type.replace("_", " ")} Quest
             </p>
           </div>
@@ -461,7 +461,7 @@ export default function QuestExecutionCard({
         )}
 
         {phase === "running" && (
-          <div className="flex items-center justify-center gap-2 py-6 text-emerald-400">
+          <div className="flex items-center justify-center gap-2 py-6 text-nomad-lime">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm">Validating quest…</span>
           </div>
@@ -477,7 +477,7 @@ export default function QuestExecutionCard({
               setPhase("idle");
               setErrorMessage(null);
             }}
-            className="w-full text-[#A0A0B0] hover:text-white"
+            className="w-full text-nomad-muted hover:text-white"
           >
             Try Again
           </Button>
@@ -490,26 +490,26 @@ export default function QuestExecutionCard({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-[#0f1419]/85 backdrop-blur-sm p-6"
+            className="absolute inset-0 z-10 flex items-center justify-center bg-nomad-bg/85 backdrop-blur-sm p-6"
           >
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              className="relative max-w-sm w-full rounded-2xl border border-emerald-400/50 bg-[#1a2420] p-6 text-center shadow-[0_0_48px_rgba(16,185,129,0.35)]"
+              className="relative max-w-sm w-full rounded-2xl border border-nomad-lime/50 bg-[#1a2420] p-6 text-center shadow-[0_0_48px_rgba(182,243,106,0.35)]"
             >
               <motion.div
-                animate={{ boxShadow: ["0 0 20px rgba(16,185,129,0.3)", "0 0 40px rgba(16,185,129,0.55)", "0 0 20px rgba(16,185,129,0.3)"] }}
+                animate={{ boxShadow: ["0 0 20px rgba(182,243,106,0.3)", "0 0 40px rgba(182,243,106,0.55)", "0 0 20px rgba(182,243,106,0.3)"] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="absolute inset-0 rounded-2xl pointer-events-none"
               />
-              <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto mb-4" />
-              <h4 className="text-lg font-bold text-emerald-300 mb-2">Quest Secured Locally!</h4>
-              <p className="text-sm text-[#A0A0B0] leading-relaxed">
+              <CheckCircle2 className="w-12 h-12 text-nomad-lime mx-auto mb-4" />
+              <h4 className="text-lg font-bold text-nomad-lime mb-2">Quest Secured Locally!</h4>
+              <p className="text-sm text-nomad-muted leading-relaxed">
                 Your XP and Points will sync automatically upon network connection. 🚀
               </p>
               {successStatus === "pending_sync" && (
-                <p className="mt-3 text-xs text-emerald-500/80 font-medium">
+                <p className="mt-3 text-xs text-nomad-lime/80 font-medium">
                   Pending server validation
                 </p>
               )}

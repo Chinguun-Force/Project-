@@ -210,7 +210,7 @@ export function CurrencyConverter() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close currency converter" : "Open currency converter"}
         aria-expanded={open}
-        className="absolute right-full top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 rounded-l-xl bg-emerald-500 px-2 py-3 text-black shadow-lg shadow-black/30 hover:bg-emerald-400 transition-colors"
+        className="absolute right-full top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 rounded-l-xl bg-nomad-lime px-2 py-3 text-black shadow-lg shadow-black/30 hover:bg-nomad-lime transition-colors"
       >
         {open ? (
           <X className="w-4 h-4" />
@@ -223,17 +223,17 @@ export function CurrencyConverter() {
       </button>
 
       {/* Panel */}
-      <div className="w-[320px] max-w-[86vw] bg-[#1A1D26] border-l border-y border-[#322F36] rounded-l-2xl shadow-2xl shadow-black/40 p-5">
+      <div className="w-[320px] max-w-[86vw] bg-nomad-bg border-l border-y border-nomad-line rounded-l-2xl shadow-2xl shadow-black/40 p-5">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <Coins className="w-4 h-4 text-emerald-400" />
+            <div className="w-9 h-9 rounded-xl bg-nomad-lime/10 flex items-center justify-center">
+              <Coins className="w-4 h-4 text-nomad-lime" />
             </div>
             <div>
               <h3 className="text-base font-bold text-white leading-tight">
                 Currency Converter
               </h3>
-              <p className="text-xs text-[#A0A0B0]">
+              <p className="text-xs text-nomad-muted">
                 {data
                   ? usingOfflineCache || isOffline
                     ? `Offline · saved rates (${data.date})`
@@ -248,7 +248,7 @@ export function CurrencyConverter() {
             disabled={loading || isOffline}
             aria-label="Refresh rates"
             title={isOffline ? "Connect to refresh rates" : "Refresh rates"}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A0A0B0] hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors disabled:opacity-50"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-nomad-muted hover:text-nomad-lime hover:bg-nomad-lime/10 transition-colors disabled:opacity-50"
           >
             {loading ? (
               <Spinner className="w-4 h-4" />
@@ -260,11 +260,11 @@ export function CurrencyConverter() {
 
         {error ? (
           <div className="text-center py-6">
-            <p className="text-sm text-[#A0A0B0] mb-3">{error}</p>
+            <p className="text-sm text-nomad-muted mb-3">{error}</p>
             <button
               type="button"
               onClick={() => void load({ forceNetwork: true })}
-              className="text-sm font-semibold text-emerald-400 hover:text-emerald-300"
+              className="text-sm font-semibold text-nomad-lime hover:text-nomad-lime"
             >
               Try again
             </button>
@@ -278,7 +278,7 @@ export function CurrencyConverter() {
                 value={groupDigits(amount)}
                 onChange={(e) => setAmount(toRawNumber(e.target.value))}
                 placeholder="0"
-                className="flex-1 min-w-0 rounded-xl border border-[#322F36] bg-[#322F36]/40 px-4 py-3 text-lg font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="flex-1 min-w-0 rounded-xl border border-nomad-line bg-nomad-surface/40 px-4 py-3 text-lg font-semibold text-white focus:outline-none focus:ring-2 focus:ring-nomad-lime/40"
               />
               <CurrencySelect value={from} onChange={setFrom} options={options} />
             </div>
@@ -288,15 +288,15 @@ export function CurrencyConverter() {
                 type="button"
                 onClick={swap}
                 aria-label="Swap currencies"
-                className="w-9 h-9 rounded-full border border-[#322F36] bg-[#322F36]/40 flex items-center justify-center text-[#A0A0B0] hover:text-emerald-400 hover:border-emerald-500/40 transition-colors"
+                className="w-9 h-9 rounded-full border border-nomad-line bg-nomad-surface/40 flex items-center justify-center text-nomad-muted hover:text-nomad-lime hover:border-nomad-lime/40 transition-colors"
               >
                 <ArrowUpDown className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex gap-2">
-              <div className="flex-1 min-w-0 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 flex items-center">
-                <span className="text-lg font-bold text-emerald-400 truncate">
+              <div className="flex-1 min-w-0 rounded-xl border border-nomad-lime/20 bg-nomad-lime/5 px-4 py-3 flex items-center">
+                <span className="text-lg font-bold text-nomad-lime truncate">
                   {loading && !data
                     ? "…"
                     : result !== null
@@ -308,7 +308,7 @@ export function CurrencyConverter() {
             </div>
 
             {unitRate !== null && (
-              <p className="text-xs text-[#A0A0B0] text-center pt-1">
+              <p className="text-xs text-nomad-muted text-center pt-1">
                 1 {from} = {formatAmount(unitRate)} {to}
               </p>
             )}
@@ -332,10 +332,10 @@ function CurrencySelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-24 shrink-0 rounded-xl border border-[#322F36] bg-[#322F36]/40 px-3 py-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+      className="w-24 shrink-0 rounded-xl border border-nomad-line bg-nomad-surface/40 px-3 py-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-nomad-lime/40"
     >
       {options.map((o) => (
-        <option key={o.code} value={o.code} className="bg-[#1A1D26]">
+        <option key={o.code} value={o.code} className="bg-nomad-bg">
           {o.code}
         </option>
       ))}

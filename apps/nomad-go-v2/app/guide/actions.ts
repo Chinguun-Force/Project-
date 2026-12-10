@@ -105,7 +105,7 @@ async function assertGuideOwnsRoom(
   return room;
 }
 
-export type ActivityStatus = "pending" | "in_progress" | "completed";
+export type ActivityStatus = "pending" | "in_progress" | "completed" | "skipped";
 
 export async function getGuideContextAction(): Promise<GuideContext> {
   const { ctx } = await requireGuideProfile();
@@ -259,16 +259,22 @@ export async function getGuideRoomDetailAction(roomId: string) {
   const { ctx, supabase, service } = await requireGuide();
   const room = await assertGuideOwnsRoom(supabase, ctx.userId, roomId);
 
-  const { data: trip } = await service
-    .from("trips")
-    .select("title")
-    .eq("id", room.trip_id)
-    .maybeSingle();
+  const [{ data: trip }, { data: days }, { data: roomExtra }] = await Promise.all([
+    service.from("trips").select("title, duration_days").eq("id", room.trip_id).maybeSingle(),
+    service
+      .from("trip_days")
+      .select("day_number, title, location")
+      .eq("trip_id", room.trip_id)
+      .order("day_number"),
+    service.from("rooms").select("start_date").eq("id", roomId).maybeSingle(),
+  ]);
 
   const { data: activities, error } = await supabase
     .from("room_activities")
-    .select("id, name, sequence_order, status")
+    .select("id, name, sequence_order, status, day_number, start_time, description, status_note")
     .eq("room_id", roomId)
+    .order("day_number")
+    .order("start_time", { nullsFirst: false })
     .order("sequence_order");
 
   if (error) throw new Error(error.message);
@@ -288,7 +294,9 @@ export async function getGuideRoomDetailAction(roomId: string) {
       room_code: room.room_code,
       status: room.status,
       trip_title: trip?.title ?? "Tour",
+      start_date: (roomExtra?.start_date as string | null) ?? null,
     },
+    days: (days ?? []) as { day_number: number; title: string; location: string | null }[],
     activities: activities ?? [],
     missions,
   };
@@ -308,7 +316,7 @@ export async function updateRoomActivityStatusAction(
 
   const { data: updated, error } = await supabase
     .from("room_activities")
-    .update({ status })
+    .update({ status, ...(status === "pending" && { status_note: null }) })
     .eq("id", activityId)
     .eq("room_id", roomId)
     .select("name")
@@ -326,7 +334,9 @@ export async function updateRoomActivityStatusAction(
       .select("status")
       .eq("room_id", roomId);
     const total = acts?.length ?? 0;
-    const done = (acts ?? []).filter((a) => a.status === "completed").length;
+    const done = (acts ?? []).filter(
+      (a) => a.status === "completed" || a.status === "skipped",
+    ).length;
     roomCompleted = total > 0 && total === done;
   }
 
@@ -407,4 +417,129 @@ export async function sendRoomReminderAction(roomId: string, message: string) {
   });
 
   return { success: true, delivered };
+}
+
+type RoomActivityEdit = {
+  name?: string;
+  dayNumber?: number;
+  startTime?: string;
+  description?: string;
+};
+
+function describeWhen(dayNumber: number, startTime: string | null) {
+  return `Day ${dayNumber}${startTime ? ` at ${startTime}` : ""}`;
+}
+
+/** Guide skips an activity for this group only (weather, closure…) and tells everyone why. */
+export async function skipRoomActivityAction(activityId: string, roomId: string, reason: string) {
+  const { ctx, supabase } = await requireGuide();
+  await assertGuideOwnsRoom(supabase, ctx.userId, roomId);
+  const trimmed = reason.trim().slice(0, 200);
+
+  const { data: updated, error } = await supabase
+    .from("room_activities")
+    .update({ status: "skipped", status_note: trimmed || null })
+    .eq("id", activityId)
+    .eq("room_id", roomId)
+    .select("name")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+
+  await sendPushToRoom(roomId, {
+    title: "Plan change",
+    body: `${updated?.name ?? "An activity"} is skipped today.${trimmed ? ` ${trimmed}` : ""}`,
+    url: "/",
+    tag: `room-${roomId}-plan`,
+  });
+  revalidatePath(`/guide/rooms/${roomId}`);
+  return { success: true };
+}
+
+/** Guide changes an activity in this group's copy (move day/time, rename, update note). */
+export async function editRoomActivityAction(
+  activityId: string,
+  roomId: string,
+  edit: RoomActivityEdit,
+) {
+  const { ctx, supabase } = await requireGuide();
+  await assertGuideOwnsRoom(supabase, ctx.userId, roomId);
+
+  const { data: before, error: readError } = await supabase
+    .from("room_activities")
+    .select("name, day_number, start_time")
+    .eq("id", activityId)
+    .eq("room_id", roomId)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!before) throw new Error("Activity not found");
+
+  const patch = {
+    ...(edit.name !== undefined && edit.name.trim() && { name: edit.name.trim() }),
+    ...(edit.dayNumber !== undefined && { day_number: Math.max(1, Math.floor(edit.dayNumber)) }),
+    ...(edit.startTime !== undefined && { start_time: edit.startTime.trim() || null }),
+    ...(edit.description !== undefined && { description: edit.description.trim() || null }),
+  };
+  const { data: after, error } = await supabase
+    .from("room_activities")
+    .update(patch)
+    .eq("id", activityId)
+    .eq("room_id", roomId)
+    .select("name, day_number, start_time")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+
+  const moved =
+    after &&
+    (after.day_number !== before.day_number || (after.start_time ?? "") !== (before.start_time ?? ""));
+  if (moved) {
+    await sendPushToRoom(roomId, {
+      title: "Plan change",
+      body: `${after.name} moved to ${describeWhen(after.day_number, after.start_time)}.`,
+      url: "/",
+      tag: `room-${roomId}-plan`,
+    });
+  }
+  revalidatePath(`/guide/rooms/${roomId}`);
+  return { success: true };
+}
+
+/** Guide adds an unplanned stop to this group's itinerary. */
+export async function addRoomActivityAction(
+  roomId: string,
+  input: { dayNumber: number; name: string; startTime?: string; description?: string },
+) {
+  const { ctx, supabase } = await requireGuide();
+  await assertGuideOwnsRoom(supabase, ctx.userId, roomId);
+  const name = input.name.trim();
+  if (!name) throw new Error("Activity name is required");
+
+  const { data: last } = await supabase
+    .from("room_activities")
+    .select("sequence_order")
+    .eq("room_id", roomId)
+    .order("sequence_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const startTime = input.startTime?.trim() || null;
+  const dayNumber = Math.max(1, Math.floor(input.dayNumber));
+  const { error } = await supabase.from("room_activities").insert({
+    room_id: roomId,
+    name,
+    day_number: dayNumber,
+    start_time: startTime,
+    description: input.description?.trim() || null,
+    sequence_order: (last?.sequence_order ?? -1) + 1,
+    status: "pending",
+  });
+  if (error) throw new Error(error.message);
+
+  await sendPushToRoom(roomId, {
+    title: "New on your itinerary",
+    body: `${name} — ${describeWhen(dayNumber, startTime)}.`,
+    url: "/",
+    tag: `room-${roomId}-plan`,
+  });
+  revalidatePath(`/guide/rooms/${roomId}`);
+  return { success: true };
 }

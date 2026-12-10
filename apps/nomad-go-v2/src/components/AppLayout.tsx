@@ -4,43 +4,60 @@ import { useAuth } from "@/context/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useUserStats } from "@/hooks/useUserStats";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
   Compass,
-  MapPin,
-  Route,
-  Trophy,
+  Home,
+  Lock,
   Map,
   Settings,
   Shield,
+  Swords,
+  Target,
   UserCog,
-  Lock,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import type { ReactNode } from "react";
-import { ShagaiIcon } from "@/components/ShagaiIcon";
+import { ShagaiBalance } from "@/components/ShagaiBalance";
 import { NomadBootScreen } from "@/components/NomadBootScreen";
 import { CurrencyConverter } from "@/components/CurrencyConverter";
+import { RewardProvider } from "@/components/RewardCelebration";
+import { cn } from "@/lib/utils";
 import {
   clearPostLoginBoot,
   shouldShowPostLoginBoot,
 } from "@/lib/auth/postLoginBoot";
 
-const navItems = [
-  { path: "/", label: "Dashboard", icon: Compass },
-  { path: "/quests", label: "Quests", icon: MapPin },
-  { path: "/missions", label: "Missions", icon: Route },
-  { path: "/tours", label: "Tours", icon: Trophy },
-  { path: "/map", label: "Map", icon: Map, locked: true },
-] as const;
+type NavItem = {
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  locked?: boolean;
+};
 
-type NavItem = (typeof navItems)[number] & { locked?: boolean };
+const TOURIST_NAV: NavItem[] = [
+  { path: "/", label: "Dashboard", icon: Home },
+  { path: "/quests", label: "Quests", icon: Swords },
+  { path: "/missions", label: "Missions", icon: Target },
+  { path: "/tours", label: "Tours", icon: Compass },
+  { path: "/map", label: "Map", icon: Map, locked: true },
+];
+
+function isActivePath(pathname: string, path: string) {
+  if (path === "/") return pathname === "/";
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
-  const { role, loading: roleLoading, isStaffRole, showModeratorPanelNav, showAdminPanelNav } =
-    useUserRole();
+  const {
+    role,
+    loading: roleLoading,
+    isStaffRole,
+    showModeratorPanelNav,
+    showAdminPanelNav,
+  } = useUserRole();
   const { userStats, refreshStats, isLoading: statsLoading } = useUserStats();
   const pathname = usePathname();
   const router = useRouter();
@@ -50,13 +67,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     user?.user_metadata?.full_name ||
     user?.email?.split("@")[0] ||
     "Nomad";
-  const avatarUrl = user?.user_metadata?.avatar_url;
-  const pointsBalance = Number(userStats?.availablePoints ?? userStats?.points ?? 0);
+  const avatarUrl = user?.user_metadata?.avatar_url as string | undefined;
+  const pointsBalance = Number(userStats?.availablePoints ?? 0);
+  const level = Number(userStats?.level ?? 1);
 
   useEffect(() => {
-    if (user?.id) {
-      refreshStats();
-    }
+    if (user?.id) refreshStats();
   }, [user?.id, pathname, refreshStats]);
 
   const postLoginBoot = shouldShowPostLoginBoot();
@@ -73,189 +89,147 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return (
       <NomadBootScreen
         message={authLoading ? "Restoring your session" : "Loading your expedition"}
-        submessage="Almost ready to explore Mongolia…"
+        submessage="Saddling the horses…"
       />
     );
   }
 
-  const staffPanelNav = [
-    ...(showModeratorPanelNav
-      ? [{ path: "/moderator", label: "Moderator", icon: UserCog }]
-      : []),
+  const staffNav: NavItem[] = [
+    ...(showModeratorPanelNav ? [{ path: "/moderator", label: "Moderator", icon: UserCog }] : []),
     ...(showAdminPanelNav ? [{ path: "/admin", label: "Admin", icon: Shield }] : []),
   ];
-
+  const isTourist = Boolean(user) && !roleLoading && !isStaffRole;
+  const navItems = !user || roleLoading ? [] : isStaffRole ? staffNav : TOURIST_NAV;
   const homePath =
-    role === "moderator"
-      ? "/moderator"
-      : role === "admin"
-        ? "/admin"
-        : role === "guide"
-          ? "/guide"
-          : "/";
+    role === "moderator" ? "/moderator" : role === "admin" ? "/admin" : role === "guide" ? "/guide" : "/";
 
-  const primaryNav =
-    user && roleLoading
-      ? []
-      : isStaffRole
-        ? staffPanelNav
-        : navItems;
-
-  const staffNav: NavItem[] = [];
-
-  const handleNavClick = (item: NavItem) => {
-    if (item.locked) return;
-    router.push(item.path);
-  };
-
-  const navButtonClass = (item: NavItem, isActive: boolean) => {
-    if (item.locked) {
-      return "text-[#A0A0B0]/60 cursor-not-allowed opacity-60 hover:bg-transparent hover:text-[#A0A0B0]/60";
-    }
-    return isActive
-      ? "text-[#F4C64D] bg-[#F4C64D]/10"
-      : "text-[#A0A0B0] hover:text-white hover:bg-[#322F36]/50";
+  const go = (item: NavItem) => {
+    if (!item.locked) router.push(item.path);
   };
 
   return (
-    <div className="min-h-screen bg-[#1A1D26] text-white flex flex-col">
-      <header className="sticky top-0 z-50 bg-[#1A1D26]/90 backdrop-blur-md border-b border-[#322F36]/50">
-        <div className="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto w-full">
-          <div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => router.push(homePath)}
-          >
-            <Compass className="w-7 h-7 text-[#F4C64D]" />
-            <span className="text-xl font-bold tracking-tight">
-              <span className="text-[#F4C64D]">Nomad</span>
-              <span className="text-white">-Go</span>
-            </span>
-          </div>
+    <RewardProvider>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-50 border-b border-nomad-line/60 bg-nomad-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+          {isTourist ? (
+            <button
+              type="button"
+              onClick={() => router.push("/profile")}
+              className="flex items-center gap-2 rounded-full active:scale-95 transition-transform"
+              aria-label="Open profile"
+            >
+              <Avatar className="h-9 w-9 border border-nomad-lime/40">
+                <AvatarImage src={avatarUrl} />
+                <AvatarFallback className="bg-nomad-lime/15 text-sm font-bold text-nomad-lime">
+                  {displayName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-sm font-semibold text-nomad-lime">Lv {level}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => router.push(homePath)}
+              className="text-lg font-bold tracking-tight"
+            >
+              <span className="text-foreground">Nomad</span>
+              <span className="text-nomad-lime">-Go</span>
+            </button>
+          )}
 
-          <nav className="hidden md:flex items-center gap-1">
-            {primaryNav.map((item) => {
-              const isActive = !item.locked && pathname === item.path;
+          <nav className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => {
+              const active = !item.locked && isActivePath(pathname, item.path);
               return (
                 <Button
                   key={item.path}
                   variant="ghost"
                   disabled={item.locked}
-                  aria-disabled={item.locked}
-                  title={item.locked ? "Coming soon" : item.label}
-                  onClick={() => handleNavClick(item)}
-                  className={`flex items-center gap-2 transition-all ${navButtonClass(item, isActive)}`}
+                  onClick={() => go(item)}
+                  className={cn(
+                    "gap-2 text-sm",
+                    active ? "bg-nomad-lime/10 text-nomad-lime" : "text-nomad-muted hover:text-foreground",
+                  )}
                 >
-                  <item.icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
-                  {item.locked ? (
-                    <span className="flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wide text-[#A0A0B0]">
-                      <Lock className="w-3 h-3" />
-                      Soon
-                    </span>
-                  ) : null}
-                </Button>
-              );
-            })}
-            {staffNav.map((item) => {
-              const isActive = pathname === item.path;
-              return (
-                <Button
-                  key={item.path}
-                  variant="ghost"
-                  onClick={() => handleNavClick(item)}
-                  className={`flex items-center gap-2 transition-all ${navButtonClass(item, isActive)}`}
-                >
-                  <item.icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                  {item.locked && <Lock className="h-3 w-3" />}
                 </Button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {user ? (
               <>
-                <div
-                  className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#322F36]/80 border border-[#F4C64D]/20"
-                  title="Shagai balance"
-                >
-                  <ShagaiIcon size="sm" balance={pointsBalance} />
-                  <span className="text-sm font-semibold text-[#F4C64D] tabular-nums">
-                    {pointsBalance.toLocaleString()}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
+                {isTourist && <ShagaiBalance value={pointsBalance} />}
+                <button
+                  type="button"
                   onClick={() => router.push("/settings")}
-                  title="Settings"
                   aria-label="Open settings"
-                  className={`flex items-center gap-2 hover:bg-[#322F36]/50 ${
-                    pathname === "/settings"
-                      ? "bg-[#F4C64D]/10 text-[#F4C64D]"
-                      : ""
-                  }`}
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-full border border-nomad-line bg-nomad-surface/60 transition-transform active:scale-95",
+                    pathname === "/settings" ? "text-nomad-lime" : "text-nomad-muted hover:text-foreground",
+                  )}
                 >
-                  {/* <Avatar className="w-8 h-8 border-2 border-[#F4C64D]/30">
-                    <AvatarImage src={avatarUrl} />
-                    <AvatarFallback className="bg-[#322F36] text-[#F4C64D] text-xs">
-                      {displayName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar> */}
-                  {/* <span className="hidden sm:block text-sm max-w-[120px] truncate">
-                    Settings
-                  </span> */}
-                  <Settings className="w-4 h-4 text-[#A0A0B0]" />
-                </Button>
+                  <Settings className="h-4 w-4" />
+                </button>
               </>
             ) : (
-              <Button
-                onClick={() => router.push("/login")}
-                className="bg-[#F4C64D] hover:bg-[#F4C64D]/90 text-[#1A1D26] font-semibold"
-              >
-                Login
+              <Button onClick={() => router.push("/login")} className="font-semibold">
+                Log in
               </Button>
             )}
           </div>
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto">{children}</main>
+      <main className="flex-1 overflow-y-auto pb-20 md:pb-0">{children}</main>
 
-      {/* Edge-docked traveler tool — tourists only */}
-      {user && !isStaffRole && <CurrencyConverter />}
+      {isTourist && <CurrencyConverter />}
 
-      <nav className="md:hidden sticky bottom-0 z-50 bg-[#1A1D26]/95 backdrop-blur-md border-t border-[#322F36]/50">
-        <div className="flex items-center justify-around py-2">
-          {[...primaryNav, ...staffNav].map((item) => {
-            const isActive = !item.locked && pathname === item.path;
-            return (
-              <button
-                key={item.path}
-                type="button"
-                disabled={item.locked}
-                aria-disabled={item.locked}
-                title={item.locked ? "Coming soon" : item.label}
-                onClick={() => handleNavClick(item)}
-                className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg transition-all ${
-                  item.locked
-                    ? "text-[#A0A0B0]/50 cursor-not-allowed opacity-60"
-                    : isActive
-                      ? "text-[#F4C64D]"
-                      : "text-[#A0A0B0] hover:text-white"
-                }`}
-              >
-                <item.icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium">{item.label}</span>
-                {item.locked ? (
-                  <span className="text-[8px] font-bold uppercase tracking-wide text-[#A0A0B0]">
-                    Soon
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {navItems.length > 0 && (
+        <nav
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-nomad-line/60 bg-nomad-bg/95 backdrop-blur-md md:hidden"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
+          <div className="mx-auto flex max-w-md items-stretch justify-around">
+            {navItems.map((item) => {
+              const active = !item.locked && isActivePath(pathname, item.path);
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  disabled={item.locked}
+                  aria-current={active ? "page" : undefined}
+                  title={item.locked ? "Coming soon" : item.label}
+                  onClick={() => go(item)}
+                  className={cn(
+                    "relative flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-medium transition-colors active:scale-95",
+                    item.locked
+                      ? "cursor-not-allowed text-nomad-muted/40"
+                      : active
+                        ? "text-nomad-lime"
+                        : "text-nomad-muted",
+                  )}
+                  style={{ touchAction: "manipulation" }}
+                >
+                  {active && (
+                    <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-nomad-lime" />
+                  )}
+                  <item.icon className="h-5 w-5" />
+                  <span>{item.label}</span>
+                  {item.locked && (
+                    <Lock className="absolute right-3 top-1.5 h-2.5 w-2.5" aria-label="Coming soon" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
+    </RewardProvider>
   );
 }

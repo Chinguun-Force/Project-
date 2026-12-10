@@ -288,7 +288,7 @@ export async function createTripTemplateAction(payload: {
   const title = payload.title.trim();
   if (!title) throw new Error("Trip title is required");
 
-  const { error } = await supabase.from("trips").insert({
+  const { data: created, error } = await supabase.from("trips").insert({
     tenant_id: ctx.tenantId,
     title,
     description: payload.description?.trim() || null,
@@ -297,9 +297,10 @@ export async function createTripTemplateAction(payload: {
     duration_days: payload.durationDays ?? null,
     location: payload.location?.trim() || null,
     is_published: payload.isPublished ?? false,
-  });
+  }).select("id").single();
 
   if (error) throw new Error(error.message);
+  await syncTripDays(supabase, created.id, payload.durationDays ?? 1);
   revalidatePath("/moderator/templates");
   revalidatePath("/moderator");
   revalidatePath("/tours");
@@ -319,6 +320,11 @@ export async function updateTripMarketplaceAction(
   },
 ) {
   const { supabase } = await requireModerator();
+
+  // Sync days first so a refused shortening leaves duration_days unchanged.
+  if (payload.durationDays !== undefined && payload.durationDays > 0) {
+    await syncTripDays(supabase, tripId, payload.durationDays);
+  }
 
   const { error } = await supabase
     .from("trips")
@@ -349,33 +355,149 @@ export async function updateTripMarketplaceAction(
   return { success: true };
 }
 
-export async function getTripActivitiesAction(tripId: string) {
-  const { supabase } = await requireModerator();
-  const { data, error } = await supabase
-    .from("master_activities")
-    .select("id, name, default_sequence_order")
-    .eq("trip_id", tripId)
-    .order("default_sequence_order");
+export type TripDay = { day_number: number; title: string; location: string | null };
+export type TripActivity = {
+  id: string;
+  name: string;
+  day_number: number;
+  start_time: string | null;
+  description: string | null;
+  default_sequence_order: number;
+};
 
+const MAX_TRIP_DAYS = 60;
+
+/** Make sure Day 1..count rows exist. Extra days are removed only when they are empty. */
+async function syncTripDays(supabase: SupabaseClient, tripId: string, count: number) {
+  const target = Math.min(Math.max(Math.floor(count), 1), MAX_TRIP_DAYS);
+  const rows = Array.from({ length: target }, (_, i) => ({
+    trip_id: tripId,
+    day_number: i + 1,
+    title: `Day ${i + 1}`,
+  }));
+  const { error } = await supabase
+    .from("trip_days")
+    .upsert(rows, { onConflict: "trip_id,day_number", ignoreDuplicates: true });
   if (error) throw new Error(error.message);
-  return data ?? [];
+
+  const { data: busy } = await supabase
+    .from("master_activities")
+    .select("day_number")
+    .eq("trip_id", tripId)
+    .gt("day_number", target);
+  if ((busy ?? []).length > 0) {
+    throw new Error(
+      `Days after Day ${target} still have activities. Move or delete them before shortening the trip.`,
+    );
+  }
+  const { error: delError } = await supabase
+    .from("trip_days")
+    .delete()
+    .eq("trip_id", tripId)
+    .gt("day_number", target);
+  if (delError) throw new Error(delError.message);
+}
+
+export async function getTripItineraryAction(tripId: string) {
+  const { supabase } = await requireModerator();
+  const [daysRes, actsRes] = await Promise.all([
+    supabase
+      .from("trip_days")
+      .select("day_number, title, location")
+      .eq("trip_id", tripId)
+      .order("day_number"),
+    supabase
+      .from("master_activities")
+      .select("id, name, day_number, start_time, description, default_sequence_order")
+      .eq("trip_id", tripId)
+      .order("day_number")
+      .order("default_sequence_order"),
+  ]);
+  if (daysRes.error) throw new Error(daysRes.error.message);
+  if (actsRes.error) throw new Error(actsRes.error.message);
+  return {
+    days: (daysRes.data ?? []) as TripDay[],
+    activities: (actsRes.data ?? []) as TripActivity[],
+  };
+}
+
+export async function updateTripDayAction(
+  tripId: string,
+  dayNumber: number,
+  payload: { title: string; location?: string },
+) {
+  const { supabase } = await requireModerator();
+  const { error } = await supabase.from("trip_days").upsert(
+    {
+      trip_id: tripId,
+      day_number: dayNumber,
+      title: payload.title.trim() || `Day ${dayNumber}`,
+      location: payload.location?.trim() || null,
+    },
+    { onConflict: "trip_id,day_number" },
+  );
+  if (error) throw new Error(error.message);
+  revalidatePath("/tours");
+  return { success: true };
 }
 
 export async function addTripActivityAction(payload: {
   tripId: string;
+  dayNumber: number;
   name: string;
-  sequenceOrder: number;
+  startTime?: string;
+  description?: string;
 }) {
   const { supabase } = await requireModerator();
   const name = payload.name.trim();
   if (!name) throw new Error("Activity name is required");
 
+  // default_sequence_order is unique per trip, so append after the current last one.
+  const { data: last } = await supabase
+    .from("master_activities")
+    .select("default_sequence_order")
+    .eq("trip_id", payload.tripId)
+    .order("default_sequence_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const { error } = await supabase.from("master_activities").insert({
     trip_id: payload.tripId,
     name,
-    default_sequence_order: payload.sequenceOrder,
+    day_number: payload.dayNumber,
+    start_time: payload.startTime?.trim() || null,
+    description: payload.description?.trim() || null,
+    default_sequence_order: (last?.default_sequence_order ?? -1) + 1,
   });
+  if (error) throw new Error(error.message);
+  revalidatePath("/moderator/templates");
+  return { success: true };
+}
 
+export async function updateTripActivityAction(
+  activityId: string,
+  payload: { name?: string; dayNumber?: number; startTime?: string; description?: string },
+) {
+  const { supabase } = await requireModerator();
+  const { error } = await supabase
+    .from("master_activities")
+    .update({
+      ...(payload.name !== undefined && { name: payload.name.trim() }),
+      ...(payload.dayNumber !== undefined && { day_number: payload.dayNumber }),
+      ...(payload.startTime !== undefined && { start_time: payload.startTime.trim() || null }),
+      ...(payload.description !== undefined && {
+        description: payload.description.trim() || null,
+      }),
+    })
+    .eq("id", activityId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/moderator/templates");
+  return { success: true };
+}
+
+export async function deleteTripActivityAction(activityId: string) {
+  const { supabase } = await requireModerator();
+  const { error } = await supabase.from("master_activities").delete().eq("id", activityId);
   if (error) throw new Error(error.message);
   revalidatePath("/moderator/templates");
   return { success: true };
@@ -478,6 +600,8 @@ export async function createRoomAction(payload: {
   tripId: string;
   guideId: string | null;
   roomCode: string;
+  /** First day of the departure (YYYY-MM-DD), used to show "today" on the itinerary. */
+  startDate?: string | null;
 }) {
   const { ctx, supabase } = await requireModerator();
   const roomCode = payload.roomCode.trim().toUpperCase();
@@ -489,6 +613,7 @@ export async function createRoomAction(payload: {
     guide_id: payload.guideId || null,
     room_code: roomCode,
     status: "active",
+    start_date: payload.startDate || null,
   });
 
   if (error) throw new Error(error.message);

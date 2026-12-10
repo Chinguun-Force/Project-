@@ -21,6 +21,7 @@ export default function ModeratorRoomsPage() {
   const [tripId, setTripId] = useState("");
   const [guideId, setGuideId] = useState("");
   const [roomCode, setRoomCode] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
@@ -61,11 +62,13 @@ export default function ModeratorRoomsPage() {
         tripId,
         guideId: guideId || null,
         roomCode,
+        startDate: startDate || null,
       });
       toast.success("Room created — activities cloned from template");
       setTripId("");
       setGuideId("");
       setRoomCode("");
+      setStartDate("");
       await load();
     } catch (err: any) {
       toast.error(err.message);
@@ -77,7 +80,7 @@ export default function ModeratorRoomsPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-24">
-        <Spinner className="w-8 h-8 text-[#F4C64D]" />
+        <Spinner className="w-8 h-8 text-nomad-lime" />
       </div>
     );
   }
@@ -85,23 +88,23 @@ export default function ModeratorRoomsPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold text-white mb-1 flex items-center gap-2">
-        <DoorOpen className="w-6 h-6 text-[#F2994A]" />
+        <DoorOpen className="w-6 h-6 text-nomad-ember" />
         Rooms
       </h1>
-      <p className="text-sm text-[#A0A0B0] mb-6">
+      <p className="text-sm text-nomad-muted mb-6">
         Start a micro-group: pick a template, assign a guide, share the room code with tourists.
         You create rooms; guides run the live timeline.
       </p>
 
       <form
         onSubmit={handleCreate}
-        className="rounded-xl border border-[#322F36] bg-[#322F36]/40 p-5 mb-8 space-y-3"
+        className="rounded-xl border border-nomad-line bg-nomad-surface/40 p-5 mb-8 space-y-3"
       >
         <h2 className="text-sm font-semibold text-white">New room (departure)</h2>
         <select
           value={tripId}
           onChange={(e) => setTripId(e.target.value)}
-          className="w-full h-10 rounded-lg bg-[#1A1D26] border border-[#322F36] text-white px-3 text-sm"
+          className="w-full h-10 rounded-lg bg-nomad-bg border border-nomad-line text-white px-3 text-sm"
           required
         >
           <option value="">Tour template…</option>
@@ -111,10 +114,19 @@ export default function ModeratorRoomsPage() {
             </option>
           ))}
         </select>
+        <label className="block text-xs text-nomad-muted">
+          First day of the trip
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="mt-1 w-full h-10 rounded-lg bg-nomad-bg border border-nomad-line text-white px-3 text-sm"
+          />
+        </label>
         <select
           value={guideId}
           onChange={(e) => setGuideId(e.target.value)}
-          className="w-full h-10 rounded-lg bg-[#1A1D26] border border-[#322F36] text-white px-3 text-sm"
+          className="w-full h-10 rounded-lg bg-nomad-bg border border-nomad-line text-white px-3 text-sm"
         >
           <option value="">Assign guide (optional)</option>
           {guides.map((g) => (
@@ -128,17 +140,17 @@ export default function ModeratorRoomsPage() {
             value={roomCode}
             onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
             placeholder="Room code (coupon)"
-            className="bg-[#1A1D26] border-[#322F36] text-white font-mono uppercase"
+            className="bg-nomad-bg border-nomad-line text-white font-mono uppercase"
             required
           />
-          <Button type="button" variant="outline" onClick={genCode} className="shrink-0 border-[#322F36]">
+          <Button type="button" variant="outline" onClick={genCode} className="shrink-0 border-nomad-line">
             Generate
           </Button>
         </div>
         <Button
           type="submit"
           disabled={submitting || trips.length === 0}
-          className="w-full bg-[#F2994A] text-[#1A1D26] font-semibold"
+          className="w-full bg-nomad-ember text-nomad-bg font-semibold"
         >
           <Plus className="w-4 h-4 mr-1" />
           Create room
@@ -148,12 +160,12 @@ export default function ModeratorRoomsPage() {
         )}
       </form>
 
-      <h2 className="text-sm font-semibold text-[#A0A0B0] mb-3 uppercase tracking-wide">
+      <h2 className="text-sm font-semibold text-nomad-muted mb-3 uppercase tracking-wide">
         Active & past rooms
       </h2>
       <ul className="space-y-2">
         {rooms.length === 0 ? (
-          <li className="text-sm text-[#A0A0B0]">No rooms yet.</li>
+          <li className="text-sm text-nomad-muted">No rooms yet.</li>
         ) : (
           rooms.map((r) => {
             const tripTitle =
@@ -162,14 +174,14 @@ export default function ModeratorRoomsPage() {
             return (
               <li
                 key={r.id}
-                className="rounded-lg border border-[#322F36] bg-[#322F36]/50 px-4 py-3 text-sm"
+                className="rounded-lg border border-nomad-line bg-nomad-surface/50 px-4 py-3 text-sm"
               >
                 <div className="flex justify-between items-start gap-2">
-                  <span className="font-mono text-[#F4C64D] font-bold">{r.room_code}</span>
-                  <span className="text-xs text-[#A0A0B0] uppercase">{r.status}</span>
+                  <span className="font-mono text-nomad-lime font-bold">{r.room_code}</span>
+                  <span className="text-xs text-nomad-muted uppercase">{r.status}</span>
                 </div>
                 <p className="text-white mt-1">{tripTitle}</p>
-                <p className="text-xs text-[#A0A0B0] mt-1">Guide: {guideName}</p>
+                <p className="text-xs text-nomad-muted mt-1">Guide: {guideName}</p>
               </li>
             );
           })

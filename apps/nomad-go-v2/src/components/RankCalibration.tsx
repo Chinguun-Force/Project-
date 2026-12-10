@@ -148,7 +148,7 @@ export default function RankCalibration({
       className="fixed inset-0 z-[100] flex items-center justify-center"
       style={{
         background:
-          "radial-gradient(ellipse at center, rgba(26, 29, 38, 0.5) 0%, #1A1D26 70%)",
+          "radial-gradient(ellipse at center, rgba(26, 29, 38, 0.5) 0%, #0E1320 70%)",
         backdropFilter: "blur(20px)",
       }}
     >
@@ -163,9 +163,9 @@ export default function RankCalibration({
               height: Math.random() * 4 + 1,
               background:
                 i % 3 === 0
-                  ? "#F4C64D"
+                  ? "#B6F36A"
                   : i % 3 === 1
-                    ? "#A8C69F"
+                    ? "#5CC8FF"
                     : "#F2994A",
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -181,13 +181,13 @@ export default function RankCalibration({
       <div className="relative flex flex-col items-center gap-8">
         {/* Top Tier - Current Stats */}
         <div className="flex items-center gap-4 opacity-60">
-          <div className="px-4 py-2 rounded-full bg-[#322F36] border border-[#A8C69F]/30">
-            <span className="text-xs text-[#A0A0B0] uppercase tracking-wider">
+          <div className="px-4 py-2 rounded-full bg-nomad-surface border border-nomad-sky/30">
+            <span className="text-xs text-nomad-muted uppercase tracking-wider">
               Previous Rank
             </span>
             <p className="text-sm font-bold text-white">{oldRank}</p>
           </div>
-          <Volume2 className="w-4 h-4 text-[#A0A0B0]" />
+          <Volume2 className="w-4 h-4 text-nomad-muted" />
         </div>
 
         {/* Medallion Wrapper */}
@@ -216,7 +216,7 @@ export default function RankCalibration({
               opacity: 0,
               mixBlendMode: "color-dodge",
               background:
-                "radial-gradient(ellipse at center, transparent 30%, rgba(168, 198, 159, 0.8) 50%, rgba(244, 198, 77, 0.9) 70%, transparent 100%)",
+                "radial-gradient(ellipse at center, transparent 30%, rgba(92,200,255, 0.8) 50%, rgba(182,243,106, 0.9) 70%, transparent 100%)",
             }}
           />
 
@@ -231,7 +231,7 @@ export default function RankCalibration({
               alt={newRank}
               className="w-56 h-56 object-contain"
               style={{
-                filter: "drop-shadow(0 0 30px rgba(244, 198, 77, 0.6)) drop-shadow(0 0 60px rgba(244, 198, 77, 0.3))",
+                filter: "drop-shadow(0 0 30px rgba(182,243,106, 0.6)) drop-shadow(0 0 60px rgba(182,243,106, 0.3))",
               }}
             />
             {/* Shine sweep */}
@@ -261,12 +261,12 @@ export default function RankCalibration({
             {newRank.toUpperCase()}
           </h2>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-[#A0A0B0]">Level {newLevel}</span>
-            <span className="w-1 h-1 rounded-full bg-[#A0A0B0]" />
+            <span className="text-sm text-nomad-muted">Level {newLevel}</span>
+            <span className="w-1 h-1 rounded-full bg-nomad-muted" />
             <span
-              className="text-lg font-bold text-[#F4C64D] font-mono-data"
+              className="text-lg font-bold text-nomad-lime font-mono-data"
               style={{
-                textShadow: "0 0 15px rgba(244, 198, 77, 0.5)",
+                textShadow: "0 0 15px rgba(182,243,106, 0.5)",
               }}
             >
               {newMultiplier}x Multiplier Unlocked!
