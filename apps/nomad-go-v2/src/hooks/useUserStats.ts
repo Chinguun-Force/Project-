@@ -77,11 +77,15 @@ export function useUserStats() {
     return result;
   };
 
+  // Stable identity: AppLayout lists refreshStats in a useEffect dependency array.
+  // A new function on every render made that effect refetch users in an endless loop.
+  const refreshStats = useCallback(() => fetchStats({ silent: true }), [fetchStats]);
+
   return {
     userStats,
     isLoading,
     completeQuest,
     completeMission,
-    refreshStats: () => fetchStats({ silent: true }),
+    refreshStats,
   };
 }
