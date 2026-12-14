@@ -10,6 +10,7 @@ import {
   createMission,
   getMissions,
   createQuest,
+  getAdminQuests,
   getTenants,
   getTenantsWithDetails,
   getAdminDepartures,
@@ -36,6 +37,8 @@ import QuestTypeConfigForm, {
 } from "@/components/admin/QuestTypeConfigForm";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { buildQuestDataPayload } from "@/lib/quest/buildQuestDataPayload";
+import AdminQuestList from "@/components/admin/AdminQuestList";
+import type { AdminQuestRow } from "@/lib/quest/questAdminTypes";
 import {
   DEFAULT_QUEST_CONFIG,
   validateQuestConfig,
@@ -100,6 +103,23 @@ export default function Admin() {
     config: createInitialQuestConfig(),
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [adminQuests, setAdminQuests] = useState<AdminQuestRow[]>([]);
+  const [questsLoading, setQuestsLoading] = useState(false);
+
+  const loadQuests = async () => {
+    setQuestsLoading(true);
+    try {
+      setAdminQuests(await getAdminQuests());
+    } catch (err: any) {
+      toast.error("Failed to load quests: " + err.message);
+    } finally {
+      setQuestsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "quests") void loadQuests();
+  }, [activeTab]);
 
   useEffect(() => {
     loadData();
@@ -244,8 +264,10 @@ export default function Admin() {
         missionId: questForm.missionId || null,
         questData: built.questData,
         validationCode: built.validationCode,
+        answer: built.answer ?? null,
       });
       toast.success("Quest created successfully!");
+      void loadQuests();
       setQuestForm({
         title: "",
         description: "",
@@ -755,6 +777,11 @@ export default function Admin() {
                     )}
                   </Button>
                 </div>
+              </div>
+            )}
+            {activeTab === "quests" && (
+              <div className="mt-6">
+                <AdminQuestList quests={adminQuests} loading={questsLoading} />
               </div>
             )}
 

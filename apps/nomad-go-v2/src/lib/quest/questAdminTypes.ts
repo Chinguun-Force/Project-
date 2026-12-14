@@ -171,3 +171,29 @@ export function validateQuestConfig(
       return "Unknown quest type.";
   }
 }
+
+/** Admin quest list row (see getAdminQuests in app/(dashboard)/admin/actions.ts). */
+export type AdminQuestOption = { id: string; label: string };
+
+export type AdminQuestRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: string;
+  status: string | null;
+  pointReward: number | null;
+  difficulty: string | null;
+  isCasual: boolean;
+  missionTitle: string | null;
+  createdAt: string;
+  question: string | null;
+  /** Multiple-choice options (choice quests, or quiz rows that carry options). */
+  options: AdminQuestOption[];
+  correctOptionId: string | null;
+  /** Free-text answer for text quizzes. */
+  answerText: string | null;
+  /** false = quiz/choice quest whose answer was never saved in plain text. */
+  answerKnown: boolean;
+  /** QR quests: the code tourists must scan. */
+  validationCode: string | null;
+};

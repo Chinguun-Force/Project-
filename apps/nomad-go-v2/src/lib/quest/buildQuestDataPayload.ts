@@ -9,6 +9,8 @@ export type BuiltQuestDataPayload = {
   dbType: string;
   questData: Record<string, unknown>;
   validationCode: string | null;
+  /** Plain-text correct answer for admins (stored in `quest_answers`, never in `quest_data`). */
+  answer?: { text?: string | null; optionId?: string | null };
 };
 
 /**
@@ -44,6 +46,7 @@ export async function buildQuestDataPayload(
           mode: "text",
           answerHash,
         },
+        answer: { text: config.quiz.correctAnswer.trim() },
       };
     }
 
@@ -63,6 +66,7 @@ export async function buildQuestDataPayload(
           options,
           answerHash,
         },
+        answer: { optionId: config.choice.correctOptionId.trim() },
       };
     }
 

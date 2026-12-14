@@ -3,6 +3,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { createClient as createSessionClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
+import { createHash } from "node:crypto";
+import type { AdminQuestOption, AdminQuestRow } from "@/lib/quest/questAdminTypes";
 import {
   tenantIdForRole,
   toLegacyUserRole,
@@ -342,6 +344,8 @@ export type CreateQuestPayload = {
   /** Typed JSON for the matching `quest_data.*_data` column. */
   questData: Record<string, unknown>;
   validationCode?: string | null;
+  /** Correct answer for quiz/choice — saved to admin-only `quest_answers`. */
+  answer?: { text?: string | null; optionId?: string | null } | null;
 };
 
 export async function createQuest(payload: CreateQuestPayload) {
@@ -395,6 +399,19 @@ export async function createQuest(payload: CreateQuestPayload) {
     throw new Error(dataError.message);
   }
 
+  if (payload.answer && (payload.answer.text || payload.answer.optionId)) {
+    const { error: answerError } = await supabase.from("quest_answers").upsert({
+      quest_id: questRow.id,
+      answer_text: payload.answer.text?.trim() || null,
+      correct_option_id: payload.answer.optionId?.trim() || null,
+      updated_at: new Date().toISOString(),
+    });
+    if (answerError) {
+      // The quest itself works without this row; only the admin answer view is affected.
+      console.error("createQuest: quest_answers insert failed", answerError.message);
+    }
+  }
+
   revalidatePath("/quests");
   revalidatePath("/admin");
 
@@ -430,3 +447,72 @@ export async function getGuides() {
   }));
 }
 
+
+const sha256Hex = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Every quest with its config — and, for quiz/choice quests, the correct answer. Admin only. */
+export async function getAdminQuests(): Promise<AdminQuestRow[]> {
+  const supabase = await getAdminSupabase();
+
+  const [questsRes, dataRes, answersRes, missionsRes] = await Promise.all([
+    supabase
+      .from("quests")
+      .select("id, title, description, type, status, point_reward, difficulty, is_casual, mission_id, created_at")
+      .order("created_at", { ascending: false }),
+    supabase.from("quest_data").select("quest_id, quiz_data, choice_data, validation_code"),
+    supabase.from("quest_answers").select("quest_id, answer_text, correct_option_id"),
+    supabase.from("missions").select("id, title"),
+  ]);
+  if (questsRes.error) throw new Error(questsRes.error.message);
+  if (dataRes.error) throw new Error(dataRes.error.message);
+  if (answersRes.error) throw new Error(answersRes.error.message);
+  if (missionsRes.error) throw new Error(missionsRes.error.message);
+
+  const dataByQuest = new Map((dataRes.data ?? []).map((d) => [d.quest_id as string, d]));
+  const answerByQuest = new Map((answersRes.data ?? []).map((a) => [a.quest_id as string, a]));
+  const missionTitle = new Map((missionsRes.data ?? []).map((m) => [m.id as string, m.title as string]));
+
+  return (questsRes.data ?? []).map((q) => {
+    const data = dataByQuest.get(q.id);
+    const config = ((q.type === "choice" ? data?.choice_data : data?.quiz_data) ??
+      data?.choice_data ??
+      data?.quiz_data ??
+      {}) as {
+      question?: string;
+      options?: AdminQuestOption[];
+      answerHash?: string;
+    };
+    const options = Array.isArray(config.options)
+      ? config.options.map((o) => ({ id: String(o.id), label: String(o.label ?? "") }))
+      : [];
+    const stored = answerByQuest.get(q.id);
+
+    let correctOptionId = (stored?.correct_option_id as string | null) ?? null;
+    // Older choice quests only kept a hash; option ids are short, so match them.
+    if (!correctOptionId && config.answerHash && options.length > 0) {
+      correctOptionId =
+        options.find((o) => sha256Hex(o.id.trim().toLowerCase()) === config.answerHash)?.id ?? null;
+    }
+    const answerText = (stored?.answer_text as string | null) ?? null;
+    const isAnswerQuest = q.type === "quiz" || q.type === "choice";
+
+    return {
+      id: q.id,
+      title: q.title,
+      description: q.description ?? null,
+      type: q.type ?? "manual",
+      status: q.status ?? null,
+      pointReward: q.point_reward ?? null,
+      difficulty: q.difficulty ?? null,
+      isCasual: q.is_casual !== false,
+      missionTitle: q.mission_id ? missionTitle.get(q.mission_id) ?? null : null,
+      createdAt: q.created_at,
+      question: config.question?.trim() || null,
+      options,
+      correctOptionId,
+      answerText,
+      answerKnown: !isAnswerQuest || Boolean(correctOptionId || answerText),
+      validationCode: (data?.validation_code as string | null) ?? null,
+    };
+  });
+}
