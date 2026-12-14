@@ -26,7 +26,8 @@ import {
   getUserProgressAction,
   completeRoomActivityAction,
 } from "@/app/actions/gameActions";
-import { setOfflineCache } from "@/lib/offline/idb";
+import { getOfflineCache, setOfflineCache } from "@/lib/offline/idb";
+import { withTimeout } from "@/lib/offline/withTimeout";
 import { toast } from "sonner";
 
 import {
@@ -67,16 +68,45 @@ export default function Dashboard() {
   const loadActiveExpedition = async () => {
     if (!user?.id) return null;
     const roomId = user.user_metadata?.room_id as string | undefined;
-    const data = await getTouristActiveRoomAction(user.id, roomId);
-    setActiveExpedition(data);
-    if (data) {
+    const activeKey = `room:active:${user.id}`;
+    try {
+      const data = await withTimeout(getTouristActiveRoomAction(user.id, roomId), 12000);
+      setActiveExpedition(data);
       try {
-        await setOfflineCache(`room:${data.id}`, data);
+        await setOfflineCache(activeKey, data ?? null);
+        if (data) await setOfflineCache(`room:${data.id}`, data);
       } catch {
         /* IndexedDB optional */
       }
+      return data;
+    } catch {
+      // Offline: keep showing the trip plan saved on the last online visit.
+      const cached = await getOfflineCache<typeof activeExpedition>(activeKey).catch(() => null);
+      if (cached) setActiveExpedition(cached);
+      return cached;
     }
-    return data;
+  };
+
+  const applyProgress = (progress: Awaited<ReturnType<typeof getUserProgressAction>>) => {
+    if (!progress) return;
+    setLocalXp(progress.totalXp);
+    setLocalCurrentXp(progress.currentXp);
+    setLocalShagai(progress.pointsBalance);
+    setLocalLevel(progress.level);
+    setLocalXpThreshold(progress.xpThreshold);
+    setCompletedQuests(progress.completedQuests);
+  };
+
+  /** Progress from the server, or the last saved copy when there is no signal. */
+  const loadProgress = async (userId: string) => {
+    const key = `progress:${userId}`;
+    try {
+      const progress = await withTimeout(getUserProgressAction(userId), 12000);
+      if (progress) void setOfflineCache(key, progress).catch(() => undefined);
+      return progress;
+    } catch {
+      return getOfflineCache<Awaited<ReturnType<typeof getUserProgressAction>>>(key).catch(() => null);
+    }
   };
 
   useEffect(() => {
@@ -90,20 +120,13 @@ export default function Dashboard() {
 
     (async () => {
       const [progress] = await Promise.all([
-        getUserProgressAction(user.id),
+        loadProgress(user.id),
         loadActiveExpedition(),
       ]);
 
       if (cancelled) return;
 
-      if (progress) {
-        setLocalXp(progress.totalXp);
-        setLocalCurrentXp(progress.currentXp);
-        setLocalShagai(progress.pointsBalance);
-        setLocalLevel(progress.level);
-        setLocalXpThreshold(progress.xpThreshold);
-        setCompletedQuests(progress.completedQuests);
-      }
+      applyProgress(progress);
       setStreak(getDailyStreak(user.id));
       setPageReady(true);
     })();
@@ -115,15 +138,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!user?.id || !pageReady || isCheckingIn) return;
-    getUserProgressAction(user.id).then((data) => {
-      if (!data) return;
-      setLocalXp(data.totalXp);
-      setLocalCurrentXp(data.currentXp);
-      setLocalShagai(data.pointsBalance);
-      setLocalLevel(data.level);
-      setLocalXpThreshold(data.xpThreshold);
-      setCompletedQuests(data.completedQuests);
-    });
+    void loadProgress(user.id).then(applyProgress);
   }, [user?.id, isCheckingIn, pageReady]);
 
   const triggerRewardAnimation = (xpReward: number, shagaiReward: number) => {

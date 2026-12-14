@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSerwist } from "@serwist/turbopack/react";
+import { useAuth } from "@/hooks/useAuth";
 import { IosInstallGuide } from "@/components/IosInstallGuide";
 import {
   dismissIosInstallGuideForDays,
@@ -12,17 +14,10 @@ type DeferredInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-type WorkboxLike = {
-  addEventListener: (type: "waiting" | "controlling", listener: () => void) => void;
-  removeEventListener: (type: "waiting" | "controlling", listener: () => void) => void;
-  messageSkipWaiting: () => void;
-};
-
-declare global {
-  interface Window {
-    workbox?: WorkboxLike;
-  }
-}
+/** Pages saved for offline use right after install (see app/sw.ts "pages-nav"). */
+const OFFLINE_ROUTES = ["/", "/missions", "/quests", "/tours", "/profile", "/settings"];
+const WARM_KEY_PREFIX = "nomad:offline-warmed-at";
+const WARM_EVERY_MS = 6 * 60 * 60 * 1000;
 
 export function PwaClient() {
   const [isOffline, setIsOffline] = useState(false);
@@ -57,26 +52,50 @@ export function PwaClient() {
     }
   }, []);
 
+  const { serwist } = useSerwist();
+  const { user } = useAuth();
+
   useEffect(() => {
-    if (!window.workbox) return;
-
-    const handleWaiting = () => setIsUpdateAvailable(true);
-    const handleControlling = () => window.location.reload();
-
-    window.workbox.addEventListener("waiting", handleWaiting);
-    window.workbox.addEventListener("controlling", handleControlling);
-
-    return () => {
-      window.workbox?.removeEventListener("waiting", handleWaiting);
-      window.workbox?.removeEventListener("controlling", handleControlling);
+    if (!serwist) return;
+    // skipWaiting is on, so an update takes over at once; offer a reload so
+    // the page and its newly cached files match. First install needs none.
+    const handleControlling = (event: { isUpdate?: boolean }) => {
+      if (event.isUpdate) setIsUpdateAvailable(true);
     };
-  }, []);
+    serwist.addEventListener("controlling", handleControlling);
+    return () => serwist.removeEventListener("controlling", handleControlling);
+  }, [serwist]);
+
+  // Save the main tabs for offline use once signed in (pages are per user).
+  useEffect(() => {
+    if (!serwist || !user?.id || !navigator.onLine) return;
+    let cancelled = false;
+    const warm = async () => {
+      try {
+        const warmKey = `${WARM_KEY_PREFIX}:${user.id}`;
+        const last = Number(window.localStorage.getItem(warmKey) ?? 0);
+        if (Date.now() - last < WARM_EVERY_MS) return;
+        await navigator.serviceWorker.ready;
+        if (cancelled) return;
+        await serwist.messageSW({ type: "CACHE_URLS", payload: { urlsToCache: OFFLINE_ROUTES } });
+        window.localStorage.setItem(warmKey, String(Date.now()));
+      } catch {
+        /* next visit */
+      }
+    };
+    // Let the current page finish loading first.
+    const timer = window.setTimeout(warm, 4000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [serwist, user?.id]);
 
   return (
     <>
       {isOffline ? (
         <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs text-amber-300 backdrop-blur-md">
-          Offline mode — quests save locally and sync when you reconnect.
+          Offline — saved pages still work; progress syncs when you reconnect.
         </div>
       ) : null}
 
@@ -99,7 +118,7 @@ export function PwaClient() {
           <span>Update available</span>
           <button
             type="button"
-            onClick={() => window.workbox?.messageSkipWaiting()}
+            onClick={() => window.location.reload()}
             className="rounded-md bg-primary px-2 py-1 text-background"
           >
             Refresh

@@ -4,6 +4,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { completeRoomActivityAction } from "@/app/actions/gameActions";
 import { submitQuestOffline } from "@/lib/offline/submitQuest";
 import type { User } from "@db/schema";
+import { getOfflineCache, setOfflineCache } from "@/lib/offline/idb";
+
+const statsCacheKey = (userId: string) => `user-stats:v1:${userId}`;
 
 export function useUserStats() {
   const { user: authUser } = useAuth();
@@ -14,6 +17,12 @@ export function useUserStats() {
   const fetchStats = useCallback(async (options?: { silent?: boolean }) => {
     if (!authUser?.id) return;
     if (!options?.silent) setIsLoading(true);
+    // Show the last known stats immediately; the network result replaces them.
+    const early = await getOfflineCache<User>(statsCacheKey(authUser.id)).catch(() => null);
+    if (early) {
+      setUserStats((prev) => prev ?? early);
+      setIsLoading(false);
+    }
     const { data, error } = await supabase
       .from("users")
       .select("*")
@@ -22,7 +31,7 @@ export function useUserStats() {
 
     if (!error && data) {
       const row = data as Record<string, unknown>;
-      setUserStats({
+      const stats = {
         ...(data as User),
         availablePoints: Number(row.available_points ?? row.availablePoints ?? 0),
         points: Number(row.points ?? row.available_points ?? 0),
@@ -30,7 +39,13 @@ export function useUserStats() {
         currentXp: Number(row.current_xp ?? row.currentXp ?? 0),
         totalXp: Number(row.total_xp ?? row.totalXp ?? 0),
         xpThreshold: Number(row.xp_threshold ?? row.xpThreshold ?? 1000),
-      } as User);
+      } as User;
+      setUserStats(stats);
+      void setOfflineCache(statsCacheKey(authUser.id), stats).catch(() => undefined);
+    } else {
+      // Offline or Supabase unreachable: show the last known level/XP/Shagai.
+      const cached = await getOfflineCache<User>(statsCacheKey(authUser.id)).catch(() => null);
+      if (cached) setUserStats((prev) => prev ?? cached);
     }
     setIsLoading(false);
   }, [authUser?.id, supabase]);

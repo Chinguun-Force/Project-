@@ -40,6 +40,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { withTimeout } from "@/lib/offline/withTimeout";
+import { getOfflineCache, listPendingSubmissions, setOfflineCache } from "@/lib/offline/idb";
 
 interface Quest {
   id: string;
@@ -91,12 +93,33 @@ export default function Quests() {
       if (!userStats?.id) return;
       setIsLoading(true);
 
-      const [rawQuests, rawMissions, userQuestsRes, questDataRes] = await Promise.all([
-        getQuestsAction(),
-        getMissionsAction(),
-        supabase.from("user_quests").select("quest_id").eq("user_id", userStats.id),
-        supabase.from("quest_data").select("*"),
-      ]);
+      const viewKey = `quests-view:${userStats.id}`;
+      const loadAll = () =>
+        Promise.all([
+          getQuestsAction(),
+          getMissionsAction(),
+          supabase.from("user_quests").select("quest_id").eq("user_id", userStats.id),
+          supabase.from("quest_data").select("*"),
+        ]);
+      let fetched: Awaited<ReturnType<typeof loadAll>>;
+      try {
+        fetched = await withTimeout(loadAll(), 15000);
+        if (fetched[2].error || fetched[3].error) throw new Error("Supabase unreachable");
+      } catch {
+        // Offline: show the quest board saved on the last online visit, with
+        // quests completed offline (still waiting to sync) already ticked.
+        const cached = await getOfflineCache<{ missions: typeof missions; quests: typeof quests }>(viewKey).catch(() => null);
+        const pendingIds = new Set(
+          (await listPendingSubmissions().catch(() => [])).map((p) => p.questId),
+        );
+        if (cached) {
+          setMissions(cached.missions);
+          setQuests(cached.quests.map((q) => (pendingIds.has(q.id) ? { ...q, isCompleted: true } : q)));
+        }
+        setIsLoading(false);
+        return;
+      }
+      const [rawQuests, rawMissions, userQuestsRes, questDataRes] = fetched;
 
       const completedIds = new Set(userQuestsRes.data?.map((uq) => uq.quest_id) || []);
       const questDataByQuestId = new Map(
@@ -109,7 +132,7 @@ export default function Quests() {
         (q) => q.status === "available" && (!q.session_id || q.is_casual !== false),
       );
 
-      setMissions(
+      const nextMissions = (
         sessionMissions.map((m) => ({
           id: m.id,
           latitude: m.latitude,
@@ -118,7 +141,9 @@ export default function Quests() {
         }))
       );
 
-      setQuests(
+      setMissions(nextMissions);
+
+      const nextQuests = (
         availableQuests.map((q) => {
           const questType = q.type || "manual";
           const mission = q.mission_id ? missionById.get(q.mission_id) : null;
@@ -152,6 +177,8 @@ export default function Quests() {
           };
         })
       );
+      setQuests(nextQuests);
+      void setOfflineCache(viewKey, { missions: nextMissions, quests: nextQuests }).catch(() => undefined);
 
       setIsLoading(false);
     };

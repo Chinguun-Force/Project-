@@ -6,6 +6,7 @@ import { PwaClient } from "@/components/PwaClient";
 import { OfflineSyncBridge } from "@/components/OfflineSyncBridge";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
+import { SerwistProvider } from "@serwist/turbopack/react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -41,14 +42,21 @@ export default function RootLayout({
     suppressHydrationWarning
     >
       <body className={inter.className}>
-        <TRPCProvider>
-          <AuthProvider>
-            <PwaClient />
-            <OfflineSyncBridge />
-            {children}
-            <Toaster />
-          </AuthProvider>
-        </TRPCProvider>
+        {/* Offline app shell: service worker built from app/sw.ts. Off in dev. */}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          disable={process.env.NODE_ENV !== "production"}
+          reloadOnOnline={false}
+        >
+          <TRPCProvider>
+            <AuthProvider>
+              <PwaClient />
+              <OfflineSyncBridge />
+              {children}
+              <Toaster />
+            </AuthProvider>
+          </TRPCProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

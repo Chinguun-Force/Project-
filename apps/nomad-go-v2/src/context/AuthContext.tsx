@@ -8,6 +8,13 @@ import {
   toLegacyUserRole,
   toProfileRole,
 } from "@/lib/auth/profile";
+import {
+  clearUserPageCaches,
+  forgetUser,
+  isNetworkAuthFailure,
+  readRememberedUser,
+  rememberUser,
+} from "@/lib/offline/offlineSession";
 
 export interface UserData {
   email: string;
@@ -134,26 +141,65 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check active sessions and sets the user
     const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await syncUserProfile(session.user);
+      let session: Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"] = null;
+      let sessionError: unknown = null;
+      try {
+        const result = await supabase.auth.getSession();
+        session = result.data.session;
+        sessionError = result.error;
+      } catch (err) {
+        sessionError = err;
       }
+
+      if (session?.user) {
+        rememberUser(session.user);
+        setUser(session.user);
+        // Profile sync needs the network: wait for it online (first login
+        // creates the users row), skip waiting offline so the UI still opens.
+        if (navigator.onLine) {
+          await syncUserProfile(session.user).catch(() => undefined);
+        } else {
+          void syncUserProfile(session.user).catch(() => undefined);
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      // Token refresh failed because there is no signal: stay signed in with
+      // the last known user. Supabase keeps the refresh token and recovers online.
+      const remembered = isNetworkAuthFailure(sessionError) ? readRememberedUser() : null;
+      setUser(remembered);
       setIsLoading(false);
     };
 
     getSession();
 
     // Listen for changes on auth state (logged in, signed out, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        void syncUserProfile(session.user);
+        rememberUser(session.user);
+        setUser(session.user);
+        void syncUserProfile(session.user).catch(() => undefined);
+      } else if (event === "SIGNED_OUT") {
+        forgetUser();
+        setUser(null);
+      } else if (!isNetworkAuthFailure(null)) {
+        setUser(null);
       }
+      // Offline with no session (expired token): keep the remembered user.
       setIsLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    // Back online: let Supabase refresh the token and emit the real session.
+    const onOnline = () => {
+      void supabase.auth.getSession().catch(() => undefined);
+    };
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("online", onOnline);
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -232,7 +278,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => undefined);
+    forgetUser();
+    await clearUserPageCaches().catch(() => undefined);
     setUser(null);
     if (typeof window !== "undefined") {
       window.location.href = "/login";

@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   getMissionsAction,
   getToursForMissionAction,
   getCompletedMissionIdsAction,
-  completeMissionAction,
   notifyMissionRadiusEnteredAction,
   notifyQuestsIntroAction,
 } from "@/app/actions/gameActions";
@@ -15,10 +14,23 @@ import { useMissionDwell, MISSION_DWELL_MS } from "@/hooks/useMissionDwell";
 import { formatDistanceKm } from "@/lib/quest/haversine";
 import { useUserStats } from "@/hooks/useUserStats";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronDown, ChevronRight, ChevronUp, MapPin, Navigation, Route, Timer } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, ChevronUp, MapPin, Navigation, Route, Timer } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import FloatingGains from "@/components/FloatingGains";
+import MissionDetailDrawer, { hasMissionStory } from "@/components/missions/MissionDetailDrawer";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  flushPendingMissionCompletions,
+  queueMissionCompletion,
+  readCachedCompletedIds,
+  readCachedMissions,
+  readPendingCompletions,
+  warmMissionImages,
+  withTimeout,
+  writeCachedCompletedIds,
+  writeCachedMissions,
+} from "@/lib/offline/missionOffline";
 
 type TourSuggestion = {
   tripTemplates: {
@@ -42,6 +54,16 @@ export default function MissionsModule() {
   const [loadingToursId, setLoadingToursId] = useState<string | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [floatingXp, setFloatingXp] = useState<number | null>(null);
+  const [detailMissionId, setDetailMissionId] = useState<string | null>(null);
+  const { user: authUser } = useAuth();
+  // Auth user id works offline even before stats load.
+  const userId: string | undefined = userStats?.id ?? authUser?.id;
+  const completedIdsRef = useRef(completedIds);
+  completedIdsRef.current = completedIds;
+  // "all" lets travellers read about sights before they get there (nearest-5 hides far-away ones).
+  // TEMP (demo): nearest-5 filter is disabled — every sight is listed, sorted by distance.
+  // To restore: uncomment this state, the .slice() below and the toggle in the header.
+  // const [listMode, setListMode] = useState<"nearest" | "all">("nearest");
 
   const incompleteMissions = useMemo(
     () => missions.filter((m) => !completedIds.has(m.id)),
@@ -61,7 +83,7 @@ export default function MissionsModule() {
 
   const { distances, error: locationError } = useGeolocation(missionLocations);
 
-  /** Only the 5 closest sights are shown; dwell tracking still covers every sight. */
+  /** All sights sorted by distance (nearest-5 limit temporarily off); dwell tracking covers every sight. */
   const nearestMissions = useMemo(
     () =>
       [...incompleteMissions]
@@ -69,45 +91,123 @@ export default function MissionsModule() {
           (a, b) =>
             (distances[a.id] ?? Number.POSITIVE_INFINITY) -
             (distances[b.id] ?? Number.POSITIVE_INFINITY),
-        )
-        .slice(0, NEAREST_COUNT),
+        ),
+        // TEMP (demo): .slice(0, listMode === "all" ? undefined : NEAREST_COUNT),
     [incompleteMissions, distances],
   );
   const hasLocation = Object.keys(distances).length > 0;
 
+  // Offline-first: show the cached list at once, then refresh from the server.
   useEffect(() => {
+    let cancelled = false;
     async function loadMissions() {
-      try {
-        setLoading(true);
-        const data = await getMissionsAction();
-        setMissions(data || []);
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        setApiError(message);
-      } finally {
+      setLoading(true);
+      const cached = await readCachedMissions<any>();
+      if (!cancelled && cached && cached.items.length > 0) {
+        setMissions(cached.items);
         setLoading(false);
+      }
+      try {
+        const data = await withTimeout(getMissionsAction(), 12000);
+        if (cancelled) return;
+        if (data && data.length > 0) {
+          setMissions(data);
+          setApiError(null);
+          void writeCachedMissions(data);
+          void warmMissionImages(data.map((m: any) => m.image_url).filter(Boolean));
+        } else if (!cached) {
+          setMissions([]);
+        }
+      } catch (err: unknown) {
+        if (cancelled) return;
+        if (!cached) {
+          const message = err instanceof Error ? err.message : "Unknown error";
+          setApiError(message);
+        }
+        // With a cached list we stay quiet: the user is simply offline.
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
     loadMissions();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  // Completed sights = server list ∪ cached list ∪ completions still waiting to sync.
   useEffect(() => {
-    if (!userStats?.id) return;
-    getCompletedMissionIdsAction(userStats.id)
-      .then((ids) => setCompletedIds(new Set(ids)))
-      .catch(() => setCompletedIds(new Set()));
-  }, [userStats?.id]);
+    if (!userId) return;
+    let cancelled = false;
+
+    const merge = (ids: Iterable<string>) =>
+      setCompletedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of ids) next.add(id);
+        return next;
+      });
+
+    (async () => {
+      const [cachedIds, pending] = await Promise.all([
+        readCachedCompletedIds(userId),
+        readPendingCompletions(userId),
+      ]);
+      if (cancelled) return;
+      merge([...cachedIds, ...pending.map((p) => p.missionId)]);
+
+      try {
+        const serverIds = await withTimeout(getCompletedMissionIdsAction(userId), 12000);
+        if (cancelled) return;
+        void writeCachedCompletedIds(userId, serverIds);
+        merge(serverIds);
+      } catch {
+        // Offline — cached + pending ids are already shown.
+      }
+
+      if (pending.length > 0 && navigator.onLine) {
+        const { synced } = await flushPendingMissionCompletions(userId);
+        if (!cancelled && synced.length > 0) await refreshStats();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, refreshStats]);
+
+  // Retry queued completions as soon as the signal comes back.
+  useEffect(() => {
+    if (!userId) return;
+    const onOnline = async () => {
+      const { synced } = await flushPendingMissionCompletions(userId);
+      if (synced.length > 0) {
+        void writeCachedCompletedIds(userId, [...completedIdsRef.current]);
+        toast.success(
+          `${synced.length} sight${synced.length > 1 ? "s" : ""} synced — XP added.`,
+        );
+        await refreshStats();
+      }
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [userId, refreshStats]);
 
   const handleMissionComplete = useCallback(
     async (missionId: string) => {
-      const userId = userStats?.id;
       if (!userId) return;
 
       const mission = missions.find((m) => m.id === missionId);
       const xpReward = Number(mission?.xp_reward ?? 0);
 
+      // Record locally first so the completion survives no signal / app close.
+      await queueMissionCompletion(userId, missionId).catch(() => undefined);
+
       // Optimistic: hide immediately + dopamine feedback.
-      setCompletedIds((prev) => new Set(prev).add(missionId));
+      setCompletedIds((prev) => {
+        const next = new Set(prev).add(missionId);
+        void writeCachedCompletedIds(userId, [...next]);
+        return next;
+      });
       if (typeof navigator !== "undefined" && navigator.vibrate) {
         navigator.vibrate([100, 50, 100]);
       }
@@ -119,24 +219,23 @@ export default function MissionsModule() {
         `Mission complete! ${xpReward > 0 ? `+${xpReward} XP` : ""}`.trim()
       );
 
-      try {
-        const result = await completeMissionAction(userId, missionId);
-        if (result.success || result.alreadyCompleted) {
-          await refreshStats();
-        } else {
-          toast.error(result.error ?? "Could not sync mission completion.");
-        }
-      } catch {
-        toast.info("Mission saved — XP will sync when you're back online.");
+      if (!navigator.onLine) {
+        toast.info("Saved on this phone — XP will be added when you're back online.");
+        return;
+      }
+      const { synced } = await flushPendingMissionCompletions(userId);
+      if (synced.includes(missionId)) {
+        await refreshStats();
+      } else {
+        toast.info("Saved on this phone — XP will be added when the connection returns.");
       }
     },
-    [userStats?.id, missions, refreshStats]
+    [userId, missions, refreshStats]
   );
 
   const handleMissionEnter = useCallback(
     async (missionId: string) => {
-      const userId = userStats?.id;
-      if (!userId) return;
+      if (!userId || !navigator.onLine) return;
 
       try {
         await notifyMissionRadiusEnteredAction(userId, missionId);
@@ -150,14 +249,14 @@ export default function MissionsModule() {
         // Best-effort push; dwell timer still runs in-app.
       }
     },
-    [userStats?.id],
+    [userId],
   );
 
   const { progress } = useMissionDwell({
     missions: incompleteMissions,
     distances,
     completedIds,
-    storageNamespace: userStats?.id,
+    storageNamespace: userId,
     onComplete: handleMissionComplete,
     onEnterRadius: handleMissionEnter,
   });
@@ -213,11 +312,29 @@ export default function MissionsModule() {
             Reach a sight and stay {dwellMinutes} minutes.
           </p>
         </div>
-        {hasLocation && (
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-nomad-lime/10 px-2.5 py-1 text-xs font-medium text-nomad-lime">
-            <Navigation className="h-3 w-3" /> {NEAREST_COUNT} nearest
-          </span>
-        )}
+        {/* TEMP (demo): nearest / all toggle disabled while the nearest-5 filter is off.
+        <div className="flex shrink-0 rounded-full border border-border bg-card p-0.5 text-xs font-medium">
+          {(["nearest", "all"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setListMode(mode)}
+              aria-pressed={listMode === mode}
+              className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
+                listMode === mode ? "bg-nomad-lime text-nomad-bg" : "text-muted-foreground"
+              }`}
+            >
+              {mode === "nearest" ? (
+                <>
+                  <Navigation className="h-3 w-3" /> {NEAREST_COUNT} nearest
+                </>
+              ) : (
+                "All sights"
+              )}
+            </button>
+          ))}
+        </div>
+        */}
       </div>
       {!hasLocation && (
         <p className="mt-3 rounded-xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
@@ -271,7 +388,12 @@ export default function MissionsModule() {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{mission.title}</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate font-semibold">{mission.title}</span>
+                      {hasMissionStory(mission) && (
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 text-nomad-sky" aria-label="Has history" />
+                      )}
+                    </span>
                     <span
                       className={`mt-1 flex items-center gap-1 text-sm ${
                         isInside ? "text-nomad-lime" : "text-muted-foreground"
@@ -317,6 +439,15 @@ export default function MissionsModule() {
                     {mission.description && (
                       <p className="text-sm text-muted-foreground">{mission.description}</p>
                     )}
+                    {hasMissionStory(mission) && (
+                      <button
+                        type="button"
+                        onClick={() => setDetailMissionId(mission.id)}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-nomad-sky/15 px-3 py-2.5 text-sm font-semibold text-nomad-sky transition-transform active:scale-[0.99]"
+                      >
+                        <BookOpen className="h-4 w-4" /> Түүх ба баримтууд
+                      </button>
+                    )}
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       <Route className="h-3.5 w-3.5" /> Tours that visit
                     </p>
@@ -350,6 +481,18 @@ export default function MissionsModule() {
           })}
         </ul>
       )}
+
+      <MissionDetailDrawer
+        mission={missions.find((m) => m.id === detailMissionId) ?? null}
+        distanceLabel={
+          detailMissionId && distances[detailMissionId] !== undefined
+            ? formatDistanceKm(distances[detailMissionId])
+            : null
+        }
+        onOpenChange={(open) => {
+          if (!open) setDetailMissionId(null);
+        }}
+      />
     </div>
   );
 }

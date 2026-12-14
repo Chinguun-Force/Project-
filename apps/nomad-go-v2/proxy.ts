@@ -10,6 +10,6 @@ export const config = {
   matcher: [
     // Skip static assets and PWA files so they load without a session
     // (service workers, manifest and icons must work when logged out).
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|push-sw.js|workbox-.*\\.js|swe-worker-.*\\.js|manifest.webmanifest|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|push-sw.js|serwist/|~offline|manifest.webmanifest|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
