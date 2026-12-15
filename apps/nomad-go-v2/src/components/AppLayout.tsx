@@ -41,7 +41,7 @@ const TOURIST_NAV: NavItem[] = [
   { path: "/quests", label: "Quests", icon: Swords },
   { path: "/missions", label: "Missions", icon: Target },
   { path: "/tours", label: "Tours", icon: Compass },
-  { path: "/map", label: "Map", icon: Map, locked: true },
+  { path: "/map", label: "Map", icon: Map },
 ];
 
 function isActivePath(pathname: string, path: string) {
