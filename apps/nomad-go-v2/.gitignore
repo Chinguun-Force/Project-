@@ -39,3 +39,9 @@ build/
 # Test coverage
 coverage/
 .nyc_output/
+
+# Map tile packs (large; hosted in storage)
+public/map-assets/tiles/
+*.pmtiles
+
+public/map-assets/maplibre/

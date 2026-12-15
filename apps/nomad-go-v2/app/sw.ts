@@ -19,6 +19,7 @@ import {
   ExpirationPlugin,
   NetworkFirst,
   NetworkOnly,
+  RangeRequestsPlugin,
   Serwist,
 } from "serwist";
 
@@ -60,6 +61,28 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    // Map region packs (PMTiles). A pack downloaded for offline is stored whole
+    // (200) in "map-packs"; the map's Range requests are cut from that copy.
+    // Not downloaded yet → Range requests go to the network (206s are not stored).
+    {
+      matcher: ({ url }) => url.pathname.endsWith(".pmtiles"),
+      handler: new CacheFirst({
+        cacheName: "map-packs",
+        plugins: [new CacheableResponsePlugin({ statuses: [200] }), new RangeRequestsPlugin()],
+      }),
+    },
+    // Map glyphs, sprites and the MapLibre worker (self-hosted under /map-assets).
+    {
+      matcher: ({ url, sameOrigin }) =>
+        sameOrigin && (url.pathname.startsWith("/map-assets/fonts/") || url.pathname.startsWith("/map-assets/sprites/") || url.pathname.startsWith("/map-assets/maplibre/") || url.pathname.startsWith("/map-assets/regions/")),
+      handler: new CacheFirst({
+        cacheName: "map-assets",
+        plugins: [
+          new CacheableResponsePlugin({ statuses: [200] }),
+          new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 365 * DAY, purgeOnQuotaError: true }),
+        ],
+      }),
+    },
     // Mission / quest photos in Supabase Storage: keep for the whole trip.
     {
       matcher: ({ url }) =>
