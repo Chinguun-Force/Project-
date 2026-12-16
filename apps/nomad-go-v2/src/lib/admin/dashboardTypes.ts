@@ -1,23 +1,5 @@
 /** Shape returned by the `admin_dashboard` RPC (migration 20261216100000_admin_dashboard.sql). */
 
-export type AdminDashboardRoom = {
-  id: string
-  code: string
-  status: 'active' | 'archived'
-  start_date: string | null
-  trip: string
-  company: string | null
-  guide: string | null
-  members: number
-  activities_total: number
-  activities_done: number
-  activities_skipped: number
-  current: string | null
-  /** Trip day number (1 = start date); negative before the trip starts. Null when archived. */
-  day: number | null
-  last_update: string | null
-}
-
 export type AdminDashboardEvent = {
   kind: 'signup' | 'mission' | 'quest' | 'join'
   at: string
@@ -62,19 +44,32 @@ export type AdminDashboard = {
     active: number
     archived: number
     travelers_on_trip: number
-    list: AdminDashboardRoom[]
   }
-  companies: {
-    id: string
-    name: string
-    moderators: number
-    guides: number
-    trips: number
-    trips_published: number
-    active_rooms: number
-    travelers: number
-  }[]
+  /** Travelers received = distinct people who joined a company's group (room). */
+  travelers: {
+    total: number
+    last_30d: number
+    groups_total: number
+    monthly: { month: string; travelers: number }[]
+  }
+  companies: AdminDashboardCompany[]
   recent: AdminDashboardEvent[]
   top_users: { name: string; role: string; xp: number | null; level: number | null; points: number | null }[]
   feedbacks: { at: string; user: string | null; rating: number | null; text: string | null }[]
+}
+
+export type AdminDashboardCompany = {
+  id: string
+  name: string
+  travelers_total: number
+  travelers_30d: number
+  groups_total: number
+  groups_active: number
+  groups_finished: number
+  trips: number
+  trips_published: number
+  guides: number
+  moderators: number
+  last_join_at: string | null
+  top_trip: { title: string; travelers: number } | null
 }

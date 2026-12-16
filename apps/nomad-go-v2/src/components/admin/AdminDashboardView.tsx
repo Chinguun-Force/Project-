@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Activity,
-  AlertTriangle,
   BellRing,
   Building2,
   Compass,
@@ -23,7 +22,7 @@ import {
   LogIn,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { AdminDashboard, AdminDashboardEvent, AdminDashboardRoom } from "@/lib/admin/dashboardTypes";
+import type { AdminDashboard, AdminDashboardCompany, AdminDashboardEvent } from "@/lib/admin/dashboardTypes";
 
 /* Chart series colours — validated for the dark surface (#172033) with the dataviz validator. */
 const SERIES = { missions: "#6AA832", quests: "#3B9FE0" } as const;
@@ -138,54 +137,65 @@ function ActivityChart({ series }: { series: AdminDashboard["engagement"]["serie
   );
 }
 
-function dayLabel(r: AdminDashboardRoom) {
-  if (r.status === "archived") return "Finished";
-  if (r.day === null) return "No start date";
-  if (r.day < 1) return `Starts in ${1 - r.day} d`;
-  return `Day ${r.day}`;
+/* ── Travelers received per month (all companies): one series, sky blue, value labels on bars ── */
+const TRAVELER_COLOR = "#3B9FE0";
+
+function MonthlyTravelers({ monthly }: { monthly: AdminDashboard["travelers"]["monthly"] }) {
+  const max = Math.max(1, ...monthly.map((m) => m.travelers));
+  const H = 96;
+  const label = (ym: string) =>
+    new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-GB", { month: "short" });
+  return (
+    <div>
+      <div className="flex items-end gap-2" style={{ height: H + 18 }}>
+        {monthly.map((m) => {
+          const h = (m.travelers / max) * H;
+          return (
+            <div key={m.month} className="flex flex-1 flex-col items-center justify-end" title={`${m.travelers} travelers`}>
+              <span className="mb-1 text-[11px] tabular-nums text-nomad-muted">{m.travelers}</span>
+              <div className="w-full max-w-10 rounded-t" style={{ height: Math.max(h, m.travelers ? 4 : 0), background: TRAVELER_COLOR }} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex gap-2 border-t border-nomad-line pt-1">
+        {monthly.map((m) => (
+          <span key={m.month} className="flex-1 text-center text-[10px] text-nomad-muted">{label(m.month)}</span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-/** A trip is running (day ≥ 1) but nothing changed for a day — guide may be offline or stuck. */
-function isStale(r: AdminDashboardRoom, now: number) {
-  if (r.status !== "active" || r.day === null || r.day < 1 || !r.last_update) return false;
-  return now - new Date(r.last_update).getTime() > 24 * 3600 * 1000;
-}
-
-function RoomRow({ r, now }: { r: AdminDashboardRoom; now: number }) {
-  const done = r.activities_total ? (r.activities_done / r.activities_total) * 100 : 0;
-  const skipped = r.activities_total ? (r.activities_skipped / r.activities_total) * 100 : 0;
-  const stale = isStale(r, now);
+function CompanyRow({ c, total, now }: { c: AdminDashboardCompany; total: number; now: number }) {
+  const share = total ? (c.travelers_total / total) * 100 : 0;
   return (
     <li className="rounded-xl border border-nomad-line/70 bg-nomad-bg/40 p-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="rounded-md bg-nomad-line px-2 py-0.5 font-mono text-xs font-bold text-foreground">{r.code}</span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{r.trip}</span>
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            r.status === "archived"
-              ? "bg-nomad-line text-nomad-muted"
-              : stale
-                ? "bg-[#F2994A]/15 text-[#F2994A]"
-                : "bg-nomad-lime/15 text-nomad-lime"
-          }`}
-        >
-          {stale ? "No updates 24 h+" : dayLabel(r)}
-        </span>
+      <div className="flex items-baseline gap-3">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{c.name}</span>
+        <span className="text-xl font-bold tabular-nums text-foreground">{c.travelers_total}</span>
+        <span className="text-xs text-nomad-muted">travelers</span>
       </div>
-      <p className="mt-1 text-xs text-nomad-muted">
-        {r.company ?? "No company"} · Guide {r.guide ?? "—"} · {r.members} {r.members === 1 ? "traveler" : "travelers"}
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-nomad-line">
+        <div className="h-full rounded-full" style={{ width: `${share}%`, background: TRAVELER_COLOR }} />
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-nomad-muted sm:grid-cols-4">
+        <span><span className="tabular-nums text-foreground">+{c.travelers_30d}</span> last 30 days</span>
+        <span>
+          <span className="tabular-nums text-foreground">{c.groups_total}</span> {c.groups_total === 1 ? "group" : "groups"}
+          {c.groups_active > 0 && ` · ${c.groups_active} live`}
+        </span>
+        <span><span className="tabular-nums text-foreground">{c.trips_published}/{c.trips}</span> trips published</span>
+        <span><span className="tabular-nums text-foreground">{c.guides}</span> {c.guides === 1 ? "guide" : "guides"} · {c.moderators} mod</span>
+      </div>
+      <p className="mt-1.5 text-xs text-nomad-muted">
+        {c.top_trip ? (
+          <>Top trip: <span className="text-foreground">{c.top_trip.title}</span> ({c.top_trip.travelers})</>
+        ) : (
+          "No travelers yet"
+        )}
+        {c.last_join_at && <> · last joined {timeAgo(c.last_join_at, now)}</>}
       </p>
-      <div className="mt-2 flex h-1.5 gap-[2px] overflow-hidden rounded-full bg-nomad-line">
-        <div className="h-full rounded-full bg-nomad-lime" style={{ width: `${done}%` }} />
-        {skipped > 0 && <div className="h-full rounded-full bg-nomad-muted/60" style={{ width: `${skipped}%` }} />}
-      </div>
-      <div className="mt-1 flex flex-wrap justify-between gap-2 text-[11px] text-nomad-muted">
-        <span className="tabular-nums">
-          {r.activities_done}/{r.activities_total} done{r.activities_skipped > 0 ? ` · ${r.activities_skipped} skipped` : ""}
-          {r.current ? ` · Now: ${r.current}` : ""}
-        </span>
-        <span>Updated {timeAgo(r.last_update, now)}</span>
-      </div>
     </li>
   );
 }
@@ -233,13 +243,9 @@ export function AdminDashboardView({
   onRefresh: () => void;
   now: number;
 }) {
-  const { users, content, engagement, rooms, companies, recent, top_users, feedbacks } = data;
-  const activeRooms = rooms.list.filter((r) => r.status === "active");
-  const finishedRooms = rooms.list.filter((r) => r.status === "archived");
-  const staleRooms = activeRooms.filter((r) => isStale(r, now)).length;
+  const { users, content, engagement, rooms, travelers, companies, recent, top_users, feedbacks } = data;
 
   const alerts = [
-    staleRooms > 0 && { icon: AlertTriangle, text: `${staleRooms} running ${staleRooms === 1 ? "trip has" : "trips have"} no updates for 24 h+` },
     content.missions_no_pin > 0 && { icon: MapPinOff, text: `${content.missions_no_pin} missions without a map pin (can't be completed)` },
     content.missions_no_image > 0 && { icon: ImageOff, text: `${content.missions_no_image} missions without an image` },
     content.missions_no_content > 0 && { icon: FileText, text: `${content.missions_no_content} missions without learning content` },
@@ -249,7 +255,7 @@ export function AdminDashboardView({
   const kpis = [
     { icon: Users, label: "Users", value: users.total, sub: `+${users.signups_7d} this week`, tint: "text-nomad-sky" },
     { icon: Activity, label: "Signed in · 24 h", value: users.active_24h, sub: `${users.active_7d} in 7 days`, tint: "text-nomad-sky" },
-    { icon: Route, label: "Travelers on a trip", value: rooms.travelers_on_trip, sub: `${rooms.active} active ${rooms.active === 1 ? "room" : "rooms"}`, tint: "text-nomad-lime" },
+    { icon: Route, label: "Travelers received", value: travelers.total, sub: `+${travelers.last_30d} in 30 days · ${rooms.travelers_on_trip} on a trip now`, tint: "text-nomad-lime" },
     { icon: Compass, label: "Missions done · today", value: engagement.missions_today, sub: `${engagement.missions_7d} in 7 days · ${engagement.missions_total} all time`, tint: "text-nomad-lime" },
     { icon: Swords, label: "Quests done · 7 days", value: engagement.quests_7d, sub: `${engagement.quests_total} all time`, tint: "text-nomad-lime" },
     { icon: Sparkles, label: "XP earned · 7 days", value: engagement.xp_7d.toLocaleString(), tint: "text-nomad-lime" },
@@ -301,28 +307,32 @@ export function AdminDashboardView({
         <ActivityChart series={engagement.series} />
       </Card>
 
-      <Card title={`Trips in progress · ${activeRooms.length}`} icon={Route} className="mt-4">
-        {activeRooms.length === 0 ? (
-          <p className="text-sm text-nomad-muted">No active rooms.</p>
-        ) : (
-          <ul className="grid gap-2 md:grid-cols-2">
-            {activeRooms.map((r) => (
-              <RoomRow key={r.id} r={r} now={now} />
-            ))}
-          </ul>
-        )}
-        {finishedRooms.length > 0 && (
-          <>
+      <Card title="Travelers received by company" icon={Building2} className="mt-4">
+        <div className="grid gap-4 md:grid-cols-5">
+          <div className="md:col-span-2">
+            <div className="flex gap-6">
+              <div>
+                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.total}</p>
+                <p className="text-xs text-nomad-muted">travelers all time</p>
+              </div>
+              <div>
+                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.groups_total}</p>
+                <p className="text-xs text-nomad-muted">groups run</p>
+              </div>
+            </div>
             <p className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-wider text-nomad-muted">
-              Finished in the last 14 days
+              New travelers per month
             </p>
-            <ul className="grid gap-2 md:grid-cols-2">
-              {finishedRooms.map((r) => (
-                <RoomRow key={r.id} r={r} now={now} />
-              ))}
-            </ul>
-          </>
-        )}
+            <MonthlyTravelers monthly={travelers.monthly} />
+          </div>
+          <ul className="space-y-2 md:col-span-3">
+            {companies.length === 0 ? (
+              <li className="text-sm text-nomad-muted">No companies yet.</li>
+            ) : (
+              companies.map((c) => <CompanyRow key={c.id} c={c} total={travelers.total} now={now} />)
+            )}
+          </ul>
+        </div>
       </Card>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-5">
@@ -331,24 +341,6 @@ export function AdminDashboardView({
         </Card>
 
         <div className="space-y-4 lg:col-span-2">
-          <Card title="Companies" icon={Building2}>
-            {companies.length === 0 ? (
-              <p className="text-sm text-nomad-muted">No companies yet.</p>
-            ) : (
-              <ul className="space-y-2.5">
-                {companies.map((c) => (
-                  <li key={c.id}>
-                    <p className="text-sm font-semibold text-foreground">{c.name}</p>
-                    <p className="text-xs tabular-nums text-nomad-muted">
-                      {c.trips_published}/{c.trips} trips published · {c.active_rooms} active rooms · {c.travelers} travelers ·{" "}
-                      {c.moderators} mod · {c.guides} guides
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
           <Card title="Users by role" icon={Users}>
             <ul className="grid grid-cols-2 gap-2">
               {roleOrder.map((role) => (
