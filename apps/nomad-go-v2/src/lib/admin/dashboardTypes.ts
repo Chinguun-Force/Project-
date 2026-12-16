@@ -45,10 +45,15 @@ export type AdminDashboard = {
     archived: number
     travelers_on_trip: number
   }
-  /** Travelers received = distinct people who joined a company's group (room). */
+  /**
+   * Billable seats: one tourist in one group (room), by join month (UB time).
+   * Staff are excluded; one person on two trips = two seats.
+   */
   travelers: {
     total: number
-    last_30d: number
+    this_month: number
+    last_month: number
+    people: number
     groups_total: number
     monthly: { month: string; travelers: number }[]
   }
@@ -62,7 +67,8 @@ export type AdminDashboardCompany = {
   id: string
   name: string
   travelers_total: number
-  travelers_30d: number
+  travelers_this_month: number
+  travelers_last_month: number
   groups_total: number
   groups_active: number
   groups_finished: number

@@ -568,32 +568,150 @@ export async function getCompanyGuidesAction() {
   return data ?? [];
 }
 
-export async function getModeratorRoomsAction() {
-  const { ctx, supabase } = await requireModerator();
-  const { data, error } = await supabase
+export type ModeratorRoomMember = {
+  profile_id: string;
+  name: string;
+  joined_at: string;
+  /** Joined within the last 24 h — only then can a moderator remove them (billing). */
+  removable: boolean;
+};
+
+export type ModeratorRoom = {
+  id: string;
+  room_code: string;
+  status: "active" | "archived";
+  created_at: string;
+  start_date: string | null;
+  guide_id: string | null;
+  guide_name: string | null;
+  trip_id: string;
+  trips: { title?: string } | null;
+  activities_total: number;
+  activities_done: number;
+  activities_skipped: number;
+  current: string | null;
+  last_update: string | null;
+  members: ModeratorRoomMember[];
+};
+
+const MEMBER_REMOVE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** Company rooms with live progress and travelers. Service client, always scoped to the moderator's tenant. */
+export async function getModeratorRoomsAction(): Promise<ModeratorRoom[]> {
+  const { ctx, service } = await requireModerator();
+  const { data, error } = await service
     .from("rooms")
-    .select("id, room_code, status, created_at, guide_id, trip_id, trips(title)")
+    .select(
+      "id, room_code, status, created_at, updated_at, start_date, guide_id, trip_id, trips(title), " +
+        "room_activities(name, status, day_number, sequence_order, updated_at), " +
+        "room_members(profile_id, joined_at)",
+    )
     .eq("tenant_id", ctx.tenantId)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
+  type Row = {
+    id: string;
+    room_code: string;
+    status: "active" | "archived";
+    created_at: string;
+    updated_at: string | null;
+    start_date: string | null;
+    guide_id: string | null;
+    trip_id: string;
+    trips: { title?: string } | { title?: string }[] | null;
+    room_activities: { name: string; status: string; day_number: number | null; sequence_order: number; updated_at: string | null }[] | null;
+    room_members: { profile_id: string; joined_at: string }[] | null;
+  };
+  const rows = (data ?? []) as unknown as Row[];
 
-  const guideIds = [...new Set((data ?? []).map((r) => r.guide_id).filter(Boolean))] as string[];
-  let guideNames: Record<string, string> = {};
-  if (guideIds.length > 0) {
-    const { data: guides } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", guideIds);
-    guideNames = Object.fromEntries(
-      (guides ?? []).map((g) => [g.id, g.full_name ?? ""]),
-    );
+  const peopleIds = [
+    ...new Set(
+      rows.flatMap((r) => [r.guide_id, ...(r.room_members ?? []).map((m) => m.profile_id)]).filter(Boolean),
+    ),
+  ] as string[];
+  const names: Record<string, string> = {};
+  if (peopleIds.length > 0) {
+    const [{ data: profiles }, { data: users }] = await Promise.all([
+      service.from("profiles").select("id, full_name").in("id", peopleIds),
+      service.from("users").select("id, full_name, email").in("id", peopleIds),
+    ]);
+    for (const p of profiles ?? []) if (p.full_name) names[p.id] = p.full_name;
+    for (const u of users ?? []) {
+      const n = (u.full_name as string | null)?.trim() || (u.email as string | null)?.split("@")[0];
+      if (n && !names[u.id]) names[u.id] = n;
+    }
   }
 
-  return (data ?? []).map((r) => ({
-    ...r,
-    guide_name: r.guide_id ? guideNames[r.guide_id] ?? null : null,
-  }));
+  const now = Date.now();
+  return rows.map((r) => {
+    const acts = r.room_activities ?? [];
+    const current = [...acts]
+      .filter((a) => a.status === "in_progress")
+      .sort((a, b) => (a.day_number ?? 0) - (b.day_number ?? 0) || a.sequence_order - b.sequence_order)[0];
+    const lastUpdate = [r.updated_at, ...acts.map((a) => a.updated_at)]
+      .filter(Boolean)
+      .sort()
+      .pop() ?? null;
+    return {
+      id: r.id,
+      room_code: r.room_code,
+      status: r.status,
+      created_at: r.created_at,
+      start_date: r.start_date,
+      guide_id: r.guide_id,
+      guide_name: r.guide_id ? names[r.guide_id] ?? null : null,
+      trip_id: r.trip_id,
+      trips: (Array.isArray(r.trips) ? r.trips[0] : r.trips) ?? null,
+      activities_total: acts.length,
+      activities_done: acts.filter((a) => a.status === "completed").length,
+      activities_skipped: acts.filter((a) => a.status === "skipped").length,
+      current: current?.name ?? null,
+      last_update: lastUpdate,
+      members: (r.room_members ?? [])
+        .map((m) => ({
+          profile_id: m.profile_id,
+          name: names[m.profile_id] ?? "Traveler",
+          joined_at: m.joined_at,
+          removable: r.status === "active" && now - new Date(m.joined_at).getTime() < MEMBER_REMOVE_WINDOW_MS,
+        }))
+        .sort((a, b) => a.joined_at.localeCompare(b.joined_at)),
+    };
+  });
+}
+
+/**
+ * Remove a traveler who joined the wrong group by mistake. Allowed only within 24 h of
+ * joining and while the room is active — afterwards the seat counts for billing.
+ */
+export async function removeRoomMemberAction(roomId: string, profileId: string) {
+  const { ctx, service } = await requireModerator();
+
+  const { data: room, error: roomError } = await service
+    .from("rooms")
+    .select("id, status, tenant_id")
+    .eq("id", roomId)
+    .maybeSingle();
+  if (roomError) throw new Error(roomError.message);
+  if (!room || room.tenant_id !== ctx.tenantId) throw new Error("Room not found");
+  if (room.status !== "active") throw new Error("This trip has finished — travelers can't be removed.");
+
+  const { data: member } = await service
+    .from("room_members")
+    .select("id, joined_at")
+    .eq("room_id", roomId)
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (!member) throw new Error("Traveler is not in this room");
+  if (Date.now() - new Date(member.joined_at).getTime() >= MEMBER_REMOVE_WINDOW_MS) {
+    throw new Error("Travelers can only be removed within 24 hours of joining.");
+  }
+
+  const { error } = await service.from("room_members").delete().eq("id", member.id);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/moderator/rooms");
+  return { success: true as const };
 }
 
 export async function createRoomAction(payload: {

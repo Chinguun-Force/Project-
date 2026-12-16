@@ -526,9 +526,12 @@ export async function joinRoomByCodeAction(roomCode: string) {
 
   if (error) {
     console.error('⛔ join_room_by_code:', error.message)
+    const already = error.message.match(/ALREADY_IN_ACTIVE_EXPEDITION:(\S+)/)
     const msg = error.message.includes('Invalid room code')
       ? 'Invalid expedition code'
-      : error.message
+      : already
+        ? `You're already on expedition ${already[1]}. Finish it before joining another.`
+        : error.message
     return { error: msg }
   }
 

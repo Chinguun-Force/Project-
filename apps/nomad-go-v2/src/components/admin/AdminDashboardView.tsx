@@ -180,7 +180,7 @@ function CompanyRow({ c, total, now }: { c: AdminDashboardCompany; total: number
         <div className="h-full rounded-full" style={{ width: `${share}%`, background: TRAVELER_COLOR }} />
       </div>
       <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-nomad-muted sm:grid-cols-4">
-        <span><span className="tabular-nums text-foreground">+{c.travelers_30d}</span> last 30 days</span>
+        <span><span className="tabular-nums text-foreground">{c.travelers_this_month}</span> this month · {c.travelers_last_month} last</span>
         <span>
           <span className="tabular-nums text-foreground">{c.groups_total}</span> {c.groups_total === 1 ? "group" : "groups"}
           {c.groups_active > 0 && ` · ${c.groups_active} live`}
@@ -243,7 +243,7 @@ export function AdminDashboardView({
   onRefresh: () => void;
   now: number;
 }) {
-  const { users, content, engagement, rooms, travelers, companies, recent, top_users, feedbacks } = data;
+  const { users, content, engagement, travelers, companies, recent, top_users, feedbacks } = data;
 
   const alerts = [
     content.missions_no_pin > 0 && { icon: MapPinOff, text: `${content.missions_no_pin} missions without a map pin (can't be completed)` },
@@ -255,7 +255,7 @@ export function AdminDashboardView({
   const kpis = [
     { icon: Users, label: "Users", value: users.total, sub: `+${users.signups_7d} this week`, tint: "text-nomad-sky" },
     { icon: Activity, label: "Signed in · 24 h", value: users.active_24h, sub: `${users.active_7d} in 7 days`, tint: "text-nomad-sky" },
-    { icon: Route, label: "Travelers received", value: travelers.total, sub: `+${travelers.last_30d} in 30 days · ${rooms.travelers_on_trip} on a trip now`, tint: "text-nomad-lime" },
+    { icon: Route, label: "Travelers · this month", value: travelers.this_month, sub: `${travelers.last_month} last month · ${travelers.total} all time`, tint: "text-nomad-lime" },
     { icon: Compass, label: "Missions done · today", value: engagement.missions_today, sub: `${engagement.missions_7d} in 7 days · ${engagement.missions_total} all time`, tint: "text-nomad-lime" },
     { icon: Swords, label: "Quests done · 7 days", value: engagement.quests_7d, sub: `${engagement.quests_total} all time`, tint: "text-nomad-lime" },
     { icon: Sparkles, label: "XP earned · 7 days", value: engagement.xp_7d.toLocaleString(), tint: "text-nomad-lime" },
@@ -307,19 +307,27 @@ export function AdminDashboardView({
         <ActivityChart series={engagement.series} />
       </Card>
 
-      <Card title="Travelers received by company" icon={Building2} className="mt-4">
+      <Card title="Travelers received by company (billable)" icon={Building2} className="mt-4">
         <div className="grid gap-4 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="flex gap-6">
               <div>
-                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.total}</p>
-                <p className="text-xs text-nomad-muted">travelers all time</p>
+                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.this_month}</p>
+                <p className="text-xs text-nomad-muted">this month</p>
               </div>
               <div>
-                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.groups_total}</p>
-                <p className="text-xs text-nomad-muted">groups run</p>
+                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.last_month}</p>
+                <p className="text-xs text-nomad-muted">last month</p>
+              </div>
+              <div>
+                <p className="text-3xl font-bold tabular-nums text-foreground">{travelers.total}</p>
+                <p className="text-xs text-nomad-muted">all time</p>
               </div>
             </div>
+            <p className="mt-2 text-xs text-nomad-muted">
+              1 traveler = 1 tourist in 1 group · staff not counted · {travelers.people} people in{" "}
+              {travelers.groups_total} groups
+            </p>
             <p className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-wider text-nomad-muted">
               New travelers per month
             </p>
