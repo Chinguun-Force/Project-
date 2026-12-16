@@ -47,8 +47,9 @@ export function canAccessModerator(role: string | null | undefined): boolean {
   return r === "admin" || r === "moderator";
 }
 
+/** Only company moderators: /moderator sends admins back to /admin, so admins get the Dashboard tab instead. */
 export function showModeratorPanelNav(role: string | null | undefined): boolean {
-  return canAccessModerator(role);
+  return isCompanyModerator(role);
 }
 
 export function showAdminPanelNav(role: string | null | undefined): boolean {
@@ -78,7 +79,7 @@ export function isModeratorOnlyStaff(role: string | null | undefined): boolean {
 
 export function getStaffHomePath(role: string | null | undefined): string {
   if (isCompanyModerator(role)) return "/moderator";
-  if (isAdmin(role)) return "/admin";
+  if (isAdmin(role)) return "/admin/dashboard";
   if (isGuideStaff(role)) return "/guide";
   return "/";
 }

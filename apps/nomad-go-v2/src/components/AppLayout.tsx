@@ -9,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Compass,
   Home,
+  LayoutDashboard,
   Lock,
   Map,
   Settings,
@@ -34,6 +35,8 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   locked?: boolean;
+  /** Active only on this exact path (so /admin isn't lit on /admin/dashboard). */
+  exact?: boolean;
 };
 
 const TOURIST_NAV: NavItem[] = [
@@ -44,8 +47,8 @@ const TOURIST_NAV: NavItem[] = [
   { path: "/map", label: "Map", icon: Map },
 ];
 
-function isActivePath(pathname: string, path: string) {
-  if (path === "/") return pathname === "/";
+function isActivePath(pathname: string, path: string, exact?: boolean) {
+  if (path === "/" || exact) return pathname === path;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
@@ -96,12 +99,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   const staffNav: NavItem[] = [
     ...(showModeratorPanelNav ? [{ path: "/moderator", label: "Moderator", icon: UserCog }] : []),
-    ...(showAdminPanelNav ? [{ path: "/admin", label: "Admin", icon: Shield }] : []),
+    ...(showAdminPanelNav
+      ? [
+          { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+          { path: "/admin", label: "Admin", icon: Shield, exact: true },
+        ]
+      : []),
   ];
   const isTourist = Boolean(user) && !roleLoading && !isStaffRole;
   const navItems = !user || roleLoading ? [] : isStaffRole ? staffNav : TOURIST_NAV;
   const homePath =
-    role === "moderator" ? "/moderator" : role === "admin" ? "/admin" : role === "guide" ? "/guide" : "/";
+    role === "moderator" ? "/moderator" : role === "admin" ? "/admin/dashboard" : role === "guide" ? "/guide" : "/";
 
   const go = (item: NavItem) => {
     if (!item.locked) router.push(item.path);
@@ -140,7 +148,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
-              const active = !item.locked && isActivePath(pathname, item.path);
+              const active = !item.locked && isActivePath(pathname, item.path, item.exact);
               return (
                 <Button
                   key={item.path}
@@ -196,7 +204,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         >
           <div className="mx-auto flex max-w-md items-stretch justify-around">
             {navItems.map((item) => {
-              const active = !item.locked && isActivePath(pathname, item.path);
+              const active = !item.locked && isActivePath(pathname, item.path, item.exact);
               return (
                 <button
                   key={item.path}

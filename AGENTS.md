@@ -2,7 +2,7 @@
 
 - User often communicates in Mongolian; use English only for foreign-tourist-facing UI (e.g. iOS PWA install guide).
 - Prefer Supabase MCP for Supabase schema, migrations, and database debugging when available.
-- Staff navigation: moderator login shows only the Moderator panel; admin login shows only Moderator and Admin (not the full traveler app menu).
+- Staff navigation: moderator login shows only the Moderator panel; admin login shows Dashboard (`/admin/dashboard`, monitoring, admin landing page) and Admin (`/admin`, management) — no Moderator tab, since `/moderator` redirects admins back (not the full traveler app menu).
 - Points/balance UI uses `apps/nomad-go-v2/public/Shagai.png` (not inline SVG) with a flip animation when balance changes.
 - Logout must redirect to the login page (tourist `/settings` Danger Zone and moderator shell); new registration must land on the dashboard.
 - Show total points (Shagai balance) persistently beside the user profile in the shell.
