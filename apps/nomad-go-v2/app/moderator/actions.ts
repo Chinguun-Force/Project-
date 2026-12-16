@@ -682,7 +682,9 @@ export async function getModeratorRoomsAction(): Promise<ModeratorRoom[]> {
 
 /**
  * Remove a traveler who joined the wrong group by mistake. Allowed only within 24 h of
- * joining and while the room is active — afterwards the seat counts for billing.
+ * joining and while the room is active. Billing is decided in the DB, not here: the
+ * seat in `billable_seats` is voided only if the trip hadn't started and the traveler
+ * completed nothing (trigger room_members_void_billable_seat).
  */
 export async function removeRoomMemberAction(roomId: string, profileId: string) {
   const { ctx, service } = await requireModerator();

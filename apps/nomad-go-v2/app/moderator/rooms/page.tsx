@@ -317,7 +317,8 @@ function RoomCard({
           )}
           {r.members.some((m) => m.removable) && (
             <li className="pt-1 text-[11px] text-nomad-muted">
-              A traveler who joined by mistake can be removed within 24 h of joining.
+              Joined the wrong group? Remove within 24 h. They aren&apos;t billed only if the trip hasn&apos;t
+              started and they haven&apos;t completed anything yet.
             </li>
           )}
         </ul>
