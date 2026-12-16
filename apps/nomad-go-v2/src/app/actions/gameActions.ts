@@ -9,6 +9,7 @@ import { mergeDays, type ItineraryDay } from '@/lib/tours/itineraryDay'
 import { sendPushToUsers } from '@/utils/notifications/webPush'
 import { MISSION_DWELL_MINUTES } from '@/lib/missionDwell'
 import { applyRewards, claimDailyCheckinForUser } from '@/lib/rewards/grantRewards'
+import type { RoomRecap } from '@/lib/expedition/recap'
 
 /**
  * Exported functions in this file are public POST endpoints: a browser can call them
@@ -727,4 +728,54 @@ export async function getUserProgressAction(userId: string) {
     xpThreshold: Number(user.xp_threshold || 1000),
     completedQuests: Number(user.completed_quests || 0),
   };
+}
+
+/** Room leaderboard + expedition recap. Access is checked inside the RPC (members, guide, staff). */
+export async function getRoomRecapAction(roomId: string): Promise<RoomRecap | null> {
+  if (!roomId) return null
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('get_room_recap', { p_room_id: roomId })
+  if (error) {
+    console.error('⛔ getRoomRecapAction:', error.message)
+    return null
+  }
+  return (data as RoomRecap | null) ?? null
+}
+
+/**
+ * Most recent expedition the user finished (room archived) within the last 30 days,
+ * so the dashboard can offer its recap after the live itinerary disappears.
+ */
+export async function getLatestFinishedRoomAction(): Promise<{
+  roomId: string
+  title: string
+} | null> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+
+  const { data: memberships, error } = await supabase
+    .from('room_members')
+    .select('room_id, joined_at, rooms(status, updated_at, trips(title))')
+    .eq('profile_id', user.id)
+    .order('joined_at', { ascending: false })
+    .limit(10)
+
+  if (error || !memberships) return null
+
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000
+  for (const m of memberships) {
+    const room = (Array.isArray(m.rooms) ? m.rooms[0] : m.rooms) as {
+      status?: string
+      updated_at?: string
+      trips?: { title?: string } | { title?: string }[] | null
+    } | null
+    if (room?.status !== 'archived') continue
+    if (room.updated_at && new Date(room.updated_at).getTime() < cutoff) continue
+    const trip = Array.isArray(room.trips) ? room.trips[0] : room.trips
+    return { roomId: m.room_id as string, title: trip?.title ?? 'Your expedition' }
+  }
+  return null
 }

@@ -25,7 +25,10 @@ import {
   claimDailyCheckinAction,
   getUserProgressAction,
   completeRoomActivityAction,
+  getLatestFinishedRoomAction,
 } from "@/app/actions/gameActions";
+import { RoomLeaderboardCard } from "@/components/expedition/RoomLeaderboard";
+import { recapSeenKey } from "@/lib/expedition/recap";
 import { getOfflineCache, setOfflineCache } from "@/lib/offline/idb";
 import { withTimeout } from "@/lib/offline/withTimeout";
 import { toast } from "sonner";
@@ -53,6 +56,7 @@ export default function Dashboard() {
   const [isCheckingIn, setIsCheckingIn] = useState(false);
   const [completingStepId, setCompletingStepId] = useState<string | null>(null);
   const [viewDay, setViewDay] = useState<number | null>(null);
+  const [finishedRoom, setFinishedRoom] = useState<{ roomId: string; title: string } | null>(null);
 
   // Optimistic UI State
   const [localXp, setLocalXp] = useState(0); // Total XP (optional, but keep for history if needed)
@@ -135,6 +139,29 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [user?.id, user?.user_metadata?.room_id]);
+
+  // Once the live itinerary is gone (room archived), offer the expedition recap —
+  // and open it automatically the first time.
+  useEffect(() => {
+    if (!user?.id || !pageReady || activeExpedition) return;
+    let cancelled = false;
+    getLatestFinishedRoomAction()
+      .then((room) => {
+        if (cancelled || !room) return;
+        setFinishedRoom(room);
+        let seen = true;
+        try {
+          seen = localStorage.getItem(recapSeenKey(user.id, room.roomId)) === "1";
+        } catch {
+          /* storage optional */
+        }
+        if (!seen) router.push(`/expedition/${room.roomId}`);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, pageReady, activeExpedition, router]);
 
   useEffect(() => {
     if (!user?.id || !pageReady || isCheckingIn) return;
@@ -558,6 +585,25 @@ export default function Dashboard() {
           </button>
         </section>
       ) : (
+        <>
+        {finishedRoom && (
+          <button
+            type="button"
+            onClick={() => router.push(`/expedition/${finishedRoom.roomId}`)}
+            className="mt-3 flex w-full items-center gap-4 rounded-2xl border border-nomad-sky/30 bg-nomad-sky/5 p-4 text-left transition-transform active:scale-[0.98]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-nomad-sky/15 text-nomad-sky">
+              <Trophy className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Expedition complete</span>
+              <span className="block truncate text-sm text-muted-foreground">
+                {finishedRoom.title} · see your recap and final ranking
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </button>
+        )}
         <section className="mt-3 rounded-2xl border border-border bg-card p-4">
           <p className="font-semibold">Join your expedition</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -589,6 +635,14 @@ export default function Dashboard() {
             Browse tours →
           </button>
         </section>
+        </>
+      )}
+
+      {activeExpedition?.id && (
+        <RoomLeaderboardCard
+          roomId={activeExpedition.id}
+          onOpen={() => router.push(`/expedition/${activeExpedition.id}`)}
+        />
       )}
 
       {/* Shagai Shop (locked for now) */}

@@ -345,7 +345,7 @@ export async function updateRoomActivityStatusAction(
     await sendPushToRoom(roomId, {
       title: "Expedition complete! 🎉",
       body: `You've finished every activity.${trimmedNote ? ` ${trimmedNote}` : " What a journey!"}`,
-      url: "/",
+      url: `/expedition/${roomId}`,
       tag: `room-${roomId}-complete`,
     });
   } else if (status === "in_progress" || status === "completed") {
